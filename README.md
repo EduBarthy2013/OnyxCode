@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" width="96" alt="OnyxCode Logo" />
+
 # OnyxCode
 
 **A native Rust replica of Visual Studio Code — zero Electron, zero Chromium.**
