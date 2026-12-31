@@ -2,12 +2,15 @@
 
 # OnyxCode
 
-**A lightweight, native Rust code editor inspired by VS Code — zero Electron, zero Chromium.**
+**A native Rust replica of Visual Studio Code — zero Electron, zero Chromium.**
+
+> ⚠️ **Work in Progress:** OnyxCode is currently under active development and is **not complete yet**. Some VS Code features, extensions, and edge cases are still missing or evolving.
 
 [![Latest Release](https://img.shields.io/github/v/release/EduO1/OnyxCode?style=flat-square&color=1f6feb&label=release)](https://github.com/EduO1/OnyxCode/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/EduO1/OnyxCode/total?style=flat-square&color=238636&label=downloads)](https://github.com/EduO1/OnyxCode/releases)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-000000?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square&logo=windows)](https://github.com/EduO1/OnyxCode/releases/latest)
+[![Status](https://img.shields.io/badge/status-work%20in%20progress-d29922?style=flat-square)](https://github.com/EduO1/OnyxCode/releases)
 
 <br />
 
@@ -19,7 +22,17 @@
 
 ---
 
-## ✨ Highlights
+## 📸 Screenshots
+
+### Main Workbench (Welcome & Explorer)
+![OnyxCode Main Workbench](assets/preview-main.png)
+
+### Settings & Open VSX Extensions
+![OnyxCode Settings and Extensions](assets/preview-settings.png)
+
+---
+
+## ✨ What's Already Working
 
 - **100% Native Rust Core & UI** — Fast startup, low memory footprint, no Electron/Chromium overhead.
 - **VS Code-style Workbench** — Familiar layout with Explorer, Search, Source Control, Run & Debug, Extensions, Command Palette (`Ctrl+Shift+P`), Quick Open (`Ctrl+P`), Split Editor, and Status Bar.
@@ -57,10 +70,10 @@
 
 ## 🔒 Project Status
 
-OnyxCode is currently in **closed-source preview**. This repository hosts official **binary releases and auto-updates** only; source code is kept private until the project is ready for a public release.
+OnyxCode is an **incomplete, work-in-progress VS Code replica** currently distributed as a **closed-source preview**. This repository hosts official **binary releases, screenshots, and auto-updates** only; source code is kept private until the project is ready for a public release.
 
 Bug reports and feature suggestions are welcome in the [Issues](https://github.com/EduO1/OnyxCode/issues) tab!
 
 <div align="center">
-  <sub>Built with Rust • OnyxCode</sub>
+  <sub>Built with Rust • OnyxCode (Work in Progress)</sub>
 </div>
