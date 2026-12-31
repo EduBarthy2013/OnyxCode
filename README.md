@@ -6,15 +6,15 @@
 
 > ⚠️ **Work in Progress:** OnyxCode is currently under active development and is **not complete yet**. Some VS Code features, extensions, and edge cases are still missing or evolving.
 
-[![Latest Release](https://img.shields.io/github/v/release/EduO1/OnyxCode?style=flat-square&color=1f6feb&label=release)](https://github.com/EduO1/OnyxCode/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/EduO1/OnyxCode/total?style=flat-square&color=238636&label=downloads)](https://github.com/EduO1/OnyxCode/releases)
+[![Latest Release](https://img.shields.io/github/v/release/EduBarthy2013/OnyxCode?style=flat-square&color=1f6feb&label=release)](https://github.com/EduBarthy2013/OnyxCode/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/EduBarthy2013/OnyxCode/total?style=flat-square&color=238636&label=downloads)](https://github.com/EduBarthy2013/OnyxCode/releases)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-000000?style=flat-square&logo=rust)](https://www.rust-lang.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square&logo=windows)](https://github.com/EduO1/OnyxCode/releases/latest)
-[![Status](https://img.shields.io/badge/status-work%20in%20progress-d29922?style=flat-square)](https://github.com/EduO1/OnyxCode/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square&logo=windows)](https://github.com/EduBarthy2013/OnyxCode/releases/latest)
+[![Status](https://img.shields.io/badge/status-work%20in%20progress-d29922?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases)
 
 <br />
 
-<a href="https://github.com/EduO1/OnyxCode/releases/latest/download/onyx.exe">
+<a href="https://github.com/EduBarthy2013/OnyxCode/releases/latest/download/onyx.exe">
   <img src="https://img.shields.io/badge/Download%20OnyxCode%20for%20Windows-onyx.exe-1f6feb?style=for-the-badge&logo=windows" alt="Download OnyxCode for Windows" />
 </a>
 
@@ -47,7 +47,7 @@
 
 ## 📥 Installation
 
-1. Download **`onyx.exe`** from the [latest release](https://github.com/EduO1/OnyxCode/releases/latest).
+1. Download **`onyx.exe`** from the [latest release](https://github.com/EduBarthy2013/OnyxCode/releases/latest).
 2. Run **`onyx.exe`** directly — no installer required.
 3. > **Windows SmartScreen note:** Because this preview build is not yet code-signed, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
 
@@ -72,7 +72,7 @@
 
 OnyxCode is an **incomplete, work-in-progress VS Code replica** currently distributed as a **closed-source preview**. This repository hosts official **binary releases, screenshots, and auto-updates** only; source code is kept private until the project is ready for a public release.
 
-Bug reports and feature suggestions are welcome in the [Issues](https://github.com/EduO1/OnyxCode/issues) tab!
+Bug reports and feature suggestions are welcome in the [Issues](https://github.com/EduBarthy2013/OnyxCode/issues) tab!
 
 <div align="center">
   <sub>Built with Rust • OnyxCode (Work in Progress)</sub>
