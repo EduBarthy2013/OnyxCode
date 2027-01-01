@@ -124,14 +124,12 @@
       padding: 0 24px;
     }
 
-    /* Navbar */
+    /* Sticky header without expensive full-width GPU blur compositing */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(9, 9, 11, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(9, 9, 11, 0.94);
       border-bottom: 1px solid var(--border);
     }
 
@@ -662,8 +660,12 @@
     .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-bright); }
     .stat-lbl { margin-top: 4px; font-size: 12px; color: var(--text-dim); }
 
-    /* Section Headers */
-    section.block { padding: 84px 0 0; }
+    /* Section Headers + lazy paint for off-screen sections */
+    section.block {
+      padding: 84px 0 0;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 520px;
+    }
 
     .section-head { max-width: 600px; margin-bottom: 34px; }
     .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
@@ -1340,7 +1342,7 @@
     }
 
     .hero-glow {
-      animation: onyxGlowDrift 9s ease-in-out infinite;
+      opacity: 0.95;
     }
 
     .release-pill .dot,
