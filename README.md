@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Features (as of `v0.1.9`)
+## ✨ Features (as of `v0.1.10`)
 
 ### 📝 Editor & Code Intelligence
 - **100% Native Rust Core & UI** (`eframe`/`egui` + `tokio` + `ropey`) — fast startup, low memory footprint, no Electron/Chromium overhead.
@@ -49,7 +49,7 @@
   - `Onyx Black` *(default)*, `Onyx Obsidian Violet`, `Onyx Crimson Ember`, `Onyx Cyber Jade`, `Onyx Gold Noir`, `Onyx Monochrome`, and `Onyx Frost Daylight` *(light)*
   - Plus 8 classics: `Dark Modern`, `GitHub Dark`, `One Dark Pro`, `Dracula`, `Tokyo Night`, `Nord`, `Catppuccin Mocha`, and `Light Modern`.
 - **Live-Preview Color Theme Picker** (`Ctrl+K Ctrl+T`) — grouped into *Onyx Original*, *Dark*, and *Light* themes with color swatches, vector active checkmarks, and instant preview.
-- **VS Code-Style Shell** — 8 integrated Title Bar menus, upward-opening Manage gear menu, Explorer with `F2` rename, `Delete`, `Ctrl+Click` multi-select, and hover indent guides, **multi-root `.code-workspace` support** (Explorer & grouped Search), empty-editor watermark hero (`96×96` logo + shortcuts), and clickable `v0.1.9` Status Bar badge.
+- **VS Code-Style Shell** — 8 integrated Title Bar menus, upward-opening Manage gear menu, Explorer with `F2` rename, `Delete`, `Ctrl+Click` multi-select, and hover indent guides, **multi-root `.code-workspace` support** (Explorer & grouped Search), empty-editor watermark hero (`96×96` logo + shortcuts), and clickable `v0.1.10` Status Bar badge.
 - **Redesigned Notifications & Operation Details** — sleek toast cards with left status accent bar, thin progress bars, hover-pill actions, and a dedicated Operation Details modal with `Activity Log` and `Copy Log`.
 
 ### 🧩 Extensions & Embedded WebViews
@@ -114,7 +114,7 @@ OnyxCode is improving rapidly, but to be transparent about what is **not** at fu
 
 - **Proprietary Microsoft Extensions** — extensions such as Pylance, official Remote-SSH, and official C/C++ are restricted by Microsoft's license to official VS Code builds.
 - **Full `vscode` API Parity** — the Extension Host API has been significantly expanded, but complex extensions with deep internal VS Code dependencies may still miss specific APIs.
-- **Multi-Grid Arbitrary Splits** — currently supports 2-column editor split; recursive arbitrary split trees are still planned.
+- **Multi-Grid Arbitrary Splits** — now supported (recursive horizontal/vertical split tree with draggable 4px splitters, 2x2 / 3+ columns, and per-pane headers)!
 - **Discord Rich Presence** — requires entering your own Discord `Application ID` in `Settings → Discord` to display custom icons/app name.
 - **Google Sign-In** — currently disabled in the UI.
 - **Windows Code Signing** — preview builds are unsigned (SmartScreen prompt remains).
@@ -128,5 +128,5 @@ OnyxCode is an **incomplete, work-in-progress VS Code replica** currently distri
 Bug reports and feature suggestions are welcome in the [Issues](https://github.com/EduBarthy2013/OnyxCode/issues) tab!
 
 <div align="center">
-  <sub>Built with Rust • OnyxCode v0.1.9 (Work in Progress)</sub>
+  <sub>Built with Rust • OnyxCode v0.1.10 (Work in Progress)</sub>
 </div>
