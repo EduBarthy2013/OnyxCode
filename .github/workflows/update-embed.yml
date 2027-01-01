@@ -1,0 +1,106 @@
+name: Auto-update Discord Embed Version
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-embed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update docs/discord-embed.json and docs/index.html from latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/latest" \
+            | jq -r '.tag_name // empty')
+          if [ -z "$TAG" ]; then
+            echo "No latest release found, skipping."
+            exit 0
+          fi
+          echo "Latest release tag: $TAG"
+          python3 - "$TAG" << 'PYEOF'
+          import json, re, sys
+
+          tag = sys.argv[1]
+          embed = {
+              "component": {
+                  "type": 17,
+                  "accent_color": 15000807,
+                  "components": [
+                      {
+                          "type": 9,
+                          "components": [
+                              {
+                                  "type": 10,
+                                  "content": "# [OnyxCode](https://edubarthy2013.github.io/OnyxCode/)\nEditor de código desktop **100% Rust nativo** (~80 MB RAM), tema **Onyx Black**, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido."
+                              }
+                          ],
+                          "accessory": {
+                              "type": 11,
+                              "media": {
+                                  "url": "https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"
+                              }
+                          }
+                      },
+                      {
+                          "type": 12,
+                          "items": [
+                              {
+                                  "media": {
+                                      "url": "https://edubarthy2013.github.io/OnyxCode/og-banner.png"
+                                  }
+                              }
+                          ]
+                      },
+                      {"type": 14},
+                      {
+                          "type": 1,
+                          "components": [
+                              {"type": 2, "style": 5, "label": f"Baixar {tag}", "url": "https://github.com/EduBarthy2013/OnyxCode/releases/latest"},
+                              {"type": 2, "style": 5, "label": "Ver Site", "url": "https://edubarthy2013.github.io/OnyxCode/"},
+                              {"type": 2, "style": 5, "label": "GitHub", "url": "https://github.com/EduBarthy2013/OnyxCode"},
+                              {"type": 2, "style": 5, "label": "Todas as versões", "url": "https://github.com/EduBarthy2013/OnyxCode/releases"}
+                          ]
+                      }
+                  ]
+              }
+          }
+          compact = json.dumps(embed, ensure_ascii=False, separators=(",", ":"))
+          with open("docs/discord-embed.json", "w", encoding="utf-8") as f:
+              f.write(compact)
+
+          with open("docs/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          new_tag = f'<script id="discord:component-embed" type="application/json">{compact}</script>'
+          html = re.sub(
+              r'<script id="discord:component-embed" type="application/json">.*?</script>',
+              new_tag,
+              html,
+              count=1,
+              flags=re.S,
+          )
+          with open("docs/index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          PYEOF
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add docs/discord-embed.json docs/index.html
+            git commit -m "chore: auto-update Discord embed to latest release"
+            git push origin main
+          else
+            echo "Already up to date."
+          fi
