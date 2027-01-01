@@ -4,10 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OnyxCode — Native Rust Code Editor</title>
-  <meta name="description" content="OnyxCode é um editor de código desktop 100% Rust nativo (~80 MB RAM no boot), tema Onyx Black, 15 paletas, extensões VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido." />
-  <meta property="og:title" content="OnyxCode — Native Rust Code Editor" />
-  <meta property="og:description" content="Velocidade nativa. Zero peso do Electron. 15 temas, extensões VS Code, ConPTY 2D e Discord Rich Presence com 218 ícones." />
-  <meta property="og:image" content="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
+  <meta name="description" content="Editor de código feito 100% em Rust com tema Onyx Black, ~80 MB de RAM no boot, 15 paletas, extensões VS Code (win32-x64), ConPTY 2D e Discord Rich Presence traduzido." />
+  <meta name="theme-color" content="#E4E4E7" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OnyxCode" />
+  <meta property="og:title" content="OnyxCode — Velocidade nativa. Zero Electron." />
+  <meta property="og:description" content="Editor de código feito 100% em Rust com tema Onyx Black, ~80 MB RAM, 15 temas, extensões VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence com 218 ícones." />
+  <meta property="og:url" content="https://edubarthy2013.github.io/OnyxCode/" />
+  <meta property="og:image" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
+  <meta property="og:image:secure_url" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="OnyxCode — Native Rust Code Editor preview" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OnyxCode — Velocidade nativa. Zero Electron." />
+  <meta name="twitter:description" content="Editor de código 100% Rust nativo (~80 MB RAM), 15 temas, extensões VS Code, ConPTY 2D e Discord Rich Presence traduzido." />
+  <meta name="twitter:image" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
   <style>
     :root {
@@ -1007,6 +1020,249 @@
     .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .footer-links a:hover { color: var(--text-bright); }
 
+    /* ===== Global interactive mouse lighting ===== */
+    #cursorGlow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(
+        620px circle at var(--cgx, 50vw) var(--cgy, 22vh),
+        rgba(255, 255, 255, 0.055),
+        rgba(228, 228, 231, 0.018) 38%,
+        transparent 70%
+      );
+      transition: opacity 0.35s ease;
+    }
+
+    #gridLit {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(300px circle at var(--cgx, 50vw) var(--cgy, 22vh), rgba(0, 0, 0, 0.85), transparent 78%);
+      -webkit-mask-image: radial-gradient(300px circle at var(--cgx, 50vw) var(--cgy, 22vh), rgba(0, 0, 0, 0.85), transparent 78%);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background: var(--text-bright);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after { transform: scaleX(1); }
+    .nav-links a.active { color: var(--text-bright); }
+
+    @keyframes onyxSectionArrive {
+      0% { filter: brightness(1.0); }
+      35% { filter: brightness(1.38); }
+      100% { filter: brightness(1.0); }
+    }
+
+    .section-arrived h2 {
+      animation: onyxSectionArrive 0.85s ease;
+    }
+
+    /* ===== Usable IDE Preview Extras ===== */
+    .ide-menus button {
+      background: transparent;
+      border: none;
+      color: var(--p-dim);
+      font-family: var(--font);
+      font-size: 11.5px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ide-menus button:hover, .ide-menus button.open { background: var(--p-hover); color: var(--p-bright); }
+
+    .ide-dropdown {
+      position: absolute;
+      top: 36px;
+      left: 34px;
+      min-width: 196px;
+      background: var(--p-chrome);
+      border: 1px solid var(--p-accent);
+      border-radius: 7px;
+      padding: 4px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.82);
+      z-index: 30;
+      display: none;
+      animation: onyxCodeSwap 0.14s ease;
+    }
+    .ide-dropdown.open { display: block; }
+    .ide-dropdown button {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border: none;
+      color: var(--p-text);
+      font-family: var(--font);
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ide-dropdown button:hover { background: var(--p-active); color: var(--p-bright); }
+    .ide-dropdown button span.sc { opacity: 0.55; font-family: var(--mono); font-size: 10px; }
+
+    .ide-activity button.act-item {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }
+    .ide-activity button.act-item:hover { color: var(--p-bright); }
+
+    .sb-panel { display: none; flex-direction: column; flex: 1; overflow: auto; }
+    .sb-panel.active { display: flex; }
+
+    .sb-search-input {
+      margin: 0 10px 10px;
+      background: var(--p-input);
+      border: 1px solid var(--p-border);
+      border-radius: 5px;
+      color: var(--p-bright);
+      padding: 5px 8px;
+      font-family: var(--font);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .sb-search-input:focus { border-color: var(--p-accent); }
+
+    .sb-note {
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--p-dim);
+      line-height: 1.45;
+    }
+
+    .sb-ext-card {
+      margin: 4px 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--p-input);
+      border: 1px solid var(--p-border);
+      font-size: 11.5px;
+    }
+    .sb-ext-card strong { color: var(--p-bright); display: block; font-size: 11.8px; }
+    .sb-ext-card span { color: var(--p-dim); font-size: 10.5px; }
+
+    .ide-tab .x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+    .ide-tab .x:hover { opacity: 1; background: rgba(255,255,255,0.14); color: var(--p-bright); }
+
+    .ide-code[contenteditable="true"] {
+      outline: none;
+      caret-color: var(--p-accent);
+    }
+
+    .ide-term {
+      border-top: 1px solid var(--p-border);
+      background: var(--p-chrome);
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ide-term.open { height: 128px; }
+
+    .ide-term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--p-dim);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      user-select: none;
+    }
+    .ide-term-head button {
+      background: transparent;
+      border: none;
+      color: var(--p-dim);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ide-term-head button:hover { color: var(--p-bright); background: var(--p-hover); }
+
+    .ide-term-out {
+      flex: 1;
+      overflow-y: auto;
+      padding: 7px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--p-text);
+    }
+    .ide-term-out .ok { color: #4ADE80; }
+    .ide-term-out .dim { color: var(--p-dim); }
+
+    .ide-term-in {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px 7px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .ide-term-in span { color: var(--p-accent); flex-shrink: 0; }
+    .ide-term-in input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--p-bright);
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .ide-status-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .ide-status-btn:hover { background: var(--p-hover); color: var(--p-bright); }
+
     /* ===== Refined Obsidian Animations ===== */
     #scrollProgress {
       position: fixed;
@@ -1200,6 +1456,8 @@
   </style>
 </head>
 <body>
+  <div id="cursorGlow" aria-hidden="true"></div>
+  <div id="gridLit" aria-hidden="true"></div>
   <div id="scrollProgress" aria-hidden="true"></div>
   <div class="hero-backdrop" aria-hidden="true"></div>
   <div class="hero-glow" aria-hidden="true"></div>
@@ -1286,11 +1544,16 @@
               <div class="ide-palette-item" data-cmd="file:README.md"><span>Open README.md</span><kbd>MD</kbd></div>
             </div>
 
+            <div class="ide-dropdown" id="ideDropdown"></div>
+
             <div class="ide-titlebar">
               <div class="ide-title-left">
                 <img src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="" />
-                <div class="ide-menus">
-                  <span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
+                <div class="ide-menus" id="ideMenus">
+                  <button type="button" data-menu="file">File</button>
+                  <button type="button" data-menu="view">View</button>
+                  <button type="button" data-menu="terminal">Terminal</button>
+                  <button type="button" data-menu="help">Help</button>
                 </div>
               </div>
               <button class="ide-cmd" id="ideCmdBtn" type="button">
@@ -1306,55 +1569,74 @@
             </div>
 
             <div class="ide-body">
-              <div class="ide-activity">
-                <div class="act-item active">
+              <div class="ide-activity" id="ideActivity">
+                <button class="act-item active" type="button" data-sb="explorer" title="Explorer">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                </div>
-                <div class="act-item">
+                </button>
+                <button class="act-item" type="button" data-sb="search" title="Search">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </div>
-                <div class="act-item">
+                </button>
+                <button class="act-item" type="button" data-sb="git" title="Source Control">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
-                </div>
-                <div class="act-item">
+                </button>
+                <button class="act-item" type="button" data-sb="ext" title="Extensions">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                </div>
+                </button>
               </div>
 
               <div class="ide-sidebar">
-                <div class="ide-sb-head">Explorer</div>
-                <div class="ide-tree-item folder">▾ ONYXCODE</div>
-                <div class="ide-tree-item indent active" data-file="main.rs">
-                  <span class="file-tag" style="color:#E06C50">RS</span><span>main.rs</span>
+                <div class="sb-panel active" data-sb-panel="explorer">
+                  <div class="ide-sb-head">Explorer</div>
+                  <div class="ide-tree-item folder">▾ ONYXCODE</div>
+                  <div class="ide-tree-item indent active" data-file="main.rs">
+                    <span class="file-tag" style="color:#E06C50">RS</span><span>main.rs</span>
+                  </div>
+                  <div class="ide-tree-item indent" data-file="discord_rpc.rs">
+                    <span class="file-tag" style="color:#E06C50">RS</span><span>discord_rpc.rs</span>
+                  </div>
+                  <div class="ide-tree-item indent" data-file="settings.json">
+                    <span class="file-tag" style="color:#E5C07B">{}</span><span>settings.json</span>
+                  </div>
+                  <div class="ide-tree-item indent" data-file="README.md">
+                    <span class="file-tag" style="color:#519ABA">M↓</span><span>README.md</span>
+                  </div>
                 </div>
-                <div class="ide-tree-item indent" data-file="discord_rpc.rs">
-                  <span class="file-tag" style="color:#E06C50">RS</span><span>discord_rpc.rs</span>
+                <div class="sb-panel" data-sb-panel="search">
+                  <div class="ide-sb-head">Search</div>
+                  <input class="sb-search-input" id="sbSearchInput" type="text" placeholder="Search files..." />
+                  <div id="sbSearchResults" class="sb-note">Digite para buscar...</div>
                 </div>
-                <div class="ide-tree-item indent" data-file="settings.json">
-                  <span class="file-tag" style="color:#E5C07B">{}</span><span>settings.json</span>
+                <div class="sb-panel" data-sb-panel="git">
+                  <div class="ide-sb-head">Source Control</div>
+                  <div class="sb-note">Branch: <strong style="color:var(--p-bright)">main</strong></div>
+                  <div class="ide-tree-item" data-file="main.rs"><span class="file-tag" style="color:#FBBF24">M</span><span>main.rs</span></div>
+                  <div class="ide-tree-item" data-file="discord_rpc.rs"><span class="file-tag" style="color:#4ADE80">U</span><span>discord_rpc.rs</span></div>
+                  <div class="sb-note" style="margin-top:8px">Working tree clean after commit.</div>
                 </div>
-                <div class="ide-tree-item indent" data-file="README.md">
-                  <span class="file-tag" style="color:#519ABA">M↓</span><span>README.md</span>
+                <div class="sb-panel" data-sb-panel="ext">
+                  <div class="ide-sb-head">Extensions</div>
+                  <div class="sb-ext-card"><strong>Kilo Code</strong><span>v7.11.3 • win32-x64 • WebView2</span></div>
+                  <div class="sb-ext-card"><strong>Live Server</strong><span>v5.7.10 • Enabled</span></div>
                 </div>
               </div>
 
               <div class="ide-main">
-                <div class="ide-tabs">
-                  <div class="ide-tab active" data-file="main.rs">
-                    <span class="file-tag" style="color:#E06C50">RS</span><span>main.rs</span><span class="x">×</span>
+                <div class="ide-tabs" id="ideTabs"></div>
+                <div class="ide-breadcrumb" id="ideBreadcrumb">OnyxCode › src › main.rs</div>
+                <div class="ide-code" id="ideCode" contenteditable="true" spellcheck="false" title="Clique para editar (preview interativo)"></div>
+                <div class="ide-term" id="ideTerm">
+                  <div class="ide-term-head">
+                    <span>Terminal — PowerShell (ConPTY)</span>
+                    <button type="button" id="ideTermClose" title="Fechar terminal">×</button>
                   </div>
-                  <div class="ide-tab" data-file="discord_rpc.rs">
-                    <span class="file-tag" style="color:#E06C50">RS</span><span>discord_rpc.rs</span><span class="x">×</span>
+                  <div class="ide-term-out" id="ideTermOut">
+                    <div class="dim">OnyxCode Interactive Terminal Preview. Digite <span style="color:#fff">help</span>.</div>
                   </div>
-                  <div class="ide-tab" data-file="settings.json">
-                    <span class="file-tag" style="color:#E5C07B">{}</span><span>settings.json</span><span class="x">×</span>
-                  </div>
-                  <div class="ide-tab" data-file="README.md">
-                    <span class="file-tag" style="color:#519ABA">M↓</span><span>README.md</span><span class="x">×</span>
+                  <div class="ide-term-in">
+                    <span>PS&gt;</span>
+                    <input type="text" id="ideTermInput" placeholder="help, ls, ver, theme, discord, clear" />
                   </div>
                 </div>
-                <div class="ide-breadcrumb" id="ideBreadcrumb">OnyxCode › src › main.rs</div>
-                <div class="ide-code" id="ideCode"></div>
               </div>
 
               <div class="ide-minimap" id="ideMinimap" aria-hidden="true"></div>
@@ -1364,7 +1646,7 @@
               <div class="ide-status-group">
                 <span>⎇ main</span>
                 <span>⊗ 0  △ 0</span>
-                <span>ExtHost: 1 JS</span>
+                <button class="ide-status-btn" id="ideTermToggle" type="button">ExtHost: 1 JS  •  Terminal</button>
               </div>
               <div class="ide-status-group">
                 <span id="ideCursor">Ln 6, Col 38</span>
@@ -2055,10 +2337,54 @@
       });
     }
 
+    let openTabs = ["main.rs", "discord_rpc.rs", "settings.json", "README.md"];
+    let activeFile = "main.rs";
+    const FILE_BADGE = {
+      "main.rs": ["RS", "#E06C50"],
+      "discord_rpc.rs": ["RS", "#E06C50"],
+      "settings.json": ["{}", "#E5C07B"],
+      "README.md": ["M↓", "#519ABA"]
+    };
+
+    function renderTabs() {
+      const wrap = document.getElementById("ideTabs");
+      wrap.innerHTML = openTabs.map((name) => {
+        const [tag, col] = FILE_BADGE[name] || ["", "#fff"];
+        return `<div class="ide-tab${name === activeFile ? " active" : ""}" data-tab="${name}">
+          <span class="file-tag" style="color:${col}">${tag}</span><span>${name}</span><span class="x" data-close="${name}">×</span>
+        </div>`;
+      }).join("");
+      wrap.querySelectorAll("[data-tab]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (e.target.dataset.close) return;
+          renderFile(el.dataset.tab);
+        });
+      });
+      wrap.querySelectorAll("[data-close]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const name = el.dataset.close;
+          openTabs = openTabs.filter((t) => t !== name);
+          if (activeFile === name) {
+            activeFile = openTabs[0] || "";
+          }
+          if (activeFile) renderFile(activeFile);
+          else {
+            renderTabs();
+            document.getElementById("ideCode").innerHTML = `<div class="code-line" style="padding-left:20px;opacity:0.5">Clique em um arquivo no Explorer para abrir.</div>`;
+            document.getElementById("ideBreadcrumb").textContent = "OnyxCode";
+          }
+        });
+      });
+    }
+
     function renderFile(name) {
       const f = FILES[name];
       if (!f) return;
-      document.querySelectorAll("[data-file]").forEach((el) => {
+      activeFile = name;
+      if (!openTabs.includes(name)) openTabs.push(name);
+      renderTabs();
+      document.querySelectorAll(".ide-tree-item[data-file]").forEach((el) => {
         el.classList.toggle("active", el.getAttribute("data-file") === name);
       });
       const codeEl = document.getElementById("ideCode");
@@ -2226,6 +2552,204 @@
     applyTheme(0);
     renderFile("main.rs");
     applyLang(currentLang);
+
+    // ===== Interactive Activity Bar =====
+    document.querySelectorAll("#ideActivity [data-sb]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.sb;
+        document.querySelectorAll("#ideActivity [data-sb]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-sb-panel]").forEach((p) => p.classList.toggle("active", p.dataset.sbPanel === target));
+      });
+    });
+
+    // ===== Search Panel live filter =====
+    const sbSearch = document.getElementById("sbSearchInput");
+    const sbRes = document.getElementById("sbSearchResults");
+    if (sbSearch) {
+      sbSearch.addEventListener("input", () => {
+        const q = sbSearch.value.trim().toLowerCase();
+        if (!q) { sbRes.innerHTML = "Digite para buscar..."; return; }
+        const hits = Object.entries(FILES).filter(([n, f]) =>
+          n.toLowerCase().includes(q) || f.lines.join(" ").toLowerCase().includes(q)
+        );
+        if (!hits.length) { sbRes.innerHTML = "Nenhum resultado."; return; }
+        sbRes.innerHTML = hits.map(([n]) =>
+          `<div class="ide-tree-item" style="padding:4px 4px" data-sopen="${n}"><span>${n}</span></div>`
+        ).join("");
+        sbRes.querySelectorAll("[data-sopen]").forEach((el) => {
+          el.addEventListener("click", () => renderFile(el.dataset.sopen));
+        });
+      });
+    }
+
+    // ===== Top Menus dropdowns =====
+    const dd = document.getElementById("ideDropdown");
+    const MENU_DEFS = {
+      file: [
+        { label: "Open main.rs", sc: "", act: () => renderFile("main.rs") },
+        { label: "Open settings.json", sc: "", act: () => renderFile("settings.json") },
+        { label: "Open README.md", sc: "", act: () => renderFile("README.md") },
+        { label: "Command Palette", sc: "Ctrl+Shift+P", act: () => pal.classList.add("open") }
+      ],
+      view: [
+        { label: "Cycle Color Theme", sc: "", act: () => applyTheme(themeIdx + 1) },
+        { label: "Toggle Terminal", sc: "Ctrl+`", act: () => toggleTerm() },
+        { label: "Explorer", sc: "", act: () => document.querySelector('[data-sb="explorer"]').click() },
+        { label: "Extensions", sc: "", act: () => document.querySelector('[data-sb="ext"]').click() }
+      ],
+      terminal: [
+        { label: "New PowerShell Terminal", sc: "Ctrl+`", act: () => toggleTerm(true) },
+        { label: "Clear Terminal", sc: "", act: () => { document.getElementById("ideTermOut").innerHTML = ""; toggleTerm(true); } }
+      ],
+      help: [
+        { label: "Download OnyxCode", sc: "", act: () => window.open("https://github.com/EduBarthy2013/OnyxCode/releases/latest", "_blank") },
+        { label: "GitHub Repository", sc: "", act: () => window.open("https://github.com/EduBarthy2013/OnyxCode", "_blank") }
+      ]
+    };
+    let openMenuKey = null;
+    document.querySelectorAll("#ideMenus [data-menu]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const key = btn.dataset.menu;
+        if (openMenuKey === key && dd.classList.contains("open")) {
+          dd.classList.remove("open");
+          btn.classList.remove("open");
+          openMenuKey = null;
+          return;
+        }
+        openMenuKey = key;
+        document.querySelectorAll("#ideMenus button").forEach((b) => b.classList.toggle("open", b === btn));
+        dd.style.left = `${btn.offsetLeft + 6}px`;
+        dd.innerHTML = (MENU_DEFS[key] || []).map((it, i) =>
+          `<button type="button" data-mi="${i}"><span>${it.label}</span><span class="sc">${it.sc}</span></button>`
+        ).join("");
+        dd.classList.add("open");
+        dd.querySelectorAll("[data-mi]").forEach((mbtn) => {
+          mbtn.addEventListener("click", () => {
+            MENU_DEFS[key][Number(mbtn.dataset.mi)].act();
+            dd.classList.remove("open");
+            btn.classList.remove("open");
+            openMenuKey = null;
+          });
+        });
+      });
+    });
+    document.addEventListener("click", (e) => {
+      if (!dd.contains(e.target) && !e.target.closest("#ideMenus")) {
+        dd.classList.remove("open");
+        document.querySelectorAll("#ideMenus button").forEach((b) => b.classList.remove("open"));
+        openMenuKey = null;
+      }
+    });
+
+    // ===== Interactive ConPTY Terminal =====
+    const ideTerm = document.getElementById("ideTerm");
+    const termOut = document.getElementById("ideTermOut");
+    const termIn = document.getElementById("ideTermInput");
+    function toggleTerm(forceOpen) {
+      const next = typeof forceOpen === "boolean" ? forceOpen : !ideTerm.classList.contains("open");
+      ideTerm.classList.toggle("open", next);
+      if (next) setTimeout(() => termIn.focus(), 180);
+    }
+    document.getElementById("ideTermToggle").addEventListener("click", () => toggleTerm());
+    document.getElementById("ideTermClose").addEventListener("click", () => toggleTerm(false));
+    const termPrint = (html) => {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    };
+    termIn.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const raw = termIn.value.trim();
+      termIn.value = "";
+      if (!raw) return;
+      termPrint(`<span class="dim">PS&gt;</span> ${raw.replace(/</g, "&lt;")}`);
+      const cmd = raw.toLowerCase();
+      if (cmd === "help") termPrint(`Comandos: <span class="ok">ls</span>, <span class="ok">ver</span>, <span class="ok">theme</span>, <span class="ok">discord</span>, <span class="ok">clear</span>`);
+      else if (cmd === "ls" || cmd === "dir") termPrint(`main.rs   discord_rpc.rs   settings.json   README.md`);
+      else if (cmd === "ver" || cmd === "version") termPrint(`<span class="ok">OnyxCode v0.1.11</span> — Native Rust • ~80 MB RAM`);
+      else if (cmd === "theme") { applyTheme(themeIdx + 1); termPrint(`Tema alterado para <span class="ok">${ALL_THEMES[themeIdx].name}</span>`); }
+      else if (cmd === "discord") termPrint(`<span class="ok">SET_ACTIVITY ok</span> — 218 ícones • Ver Site / Baixar OnyxCode`);
+      else if (cmd === "clear" || cmd === "cls") termOut.innerHTML = "";
+      else termPrint(`<span class="dim">Comando de preview não reconhecido. Digite help.</span>`);
+    });
+
+    // ===== Command Palette live filter =====
+    palInput.addEventListener("input", () => {
+      const q = palInput.value.trim().toLowerCase();
+      pal.querySelectorAll("[data-cmd]").forEach((el) => {
+        el.style.display = el.textContent.toLowerCase().includes(q) ? "flex" : "none";
+      });
+    });
+
+    // ===== Global smooth mouse lighting + subtle 3D IDE tilt =====
+    const rootStyle = document.documentElement.style;
+    const ideWin = document.getElementById("ideWindow");
+    let tx = window.innerWidth * 0.5, ty = window.innerHeight * 0.22;
+    let cx = tx, cy = ty;
+    document.addEventListener("mousemove", (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+    }, { passive: true });
+    function rafLoop() {
+      cx += (tx - cx) * 0.1;
+      cy += (ty - cy) * 0.1;
+      rootStyle.setProperty("--cgx", `${cx}px`);
+      rootStyle.setProperty("--cgy", `${cy}px`);
+      if (ideWin && window.innerWidth > 900) {
+        const r = ideWin.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight) {
+          const rx = ((cy - (r.top + r.height / 2)) / r.height) * -2.2;
+          const ry = ((cx - (r.left + r.width / 2)) / r.width) * 2.2;
+          const clx = Math.max(-1.6, Math.min(1.6, rx));
+          const cly = Math.max(-1.6, Math.min(1.6, ry));
+          ideWin.style.transform = `perspective(1400px) rotateX(${clx.toFixed(2)}deg) rotateY(${cly.toFixed(2)}deg)`;
+        }
+      }
+      requestAnimationFrame(rafLoop);
+    }
+    requestAnimationFrame(rafLoop);
+
+    // ===== Smooth animated anchor scrolling + active nav tracking =====
+    document.querySelectorAll('header a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const id = link.getAttribute("href");
+        if (!id || id === "#") return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        const headerOffset = 74;
+        const endY = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+        const startY = window.scrollY;
+        const dist = endY - startY;
+        const dur = Math.min(820, Math.max(420, Math.abs(dist) * 0.45));
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          window.scrollTo(0, startY + dist * ease);
+          if (p < 1) requestAnimationFrame(step);
+          else {
+            target.classList.remove("section-arrived");
+            void target.offsetWidth;
+            target.classList.add("section-arrived");
+          }
+        };
+        requestAnimationFrame(step);
+      });
+    });
+
+    const navAnchors = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+    const trackedSections = navAnchors.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY + 140;
+      let currentId = "";
+      trackedSections.forEach((sec) => {
+        if (sec.offsetTop <= y) currentId = "#" + sec.id;
+      });
+      navAnchors.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === currentId));
+    }, { passive: true });
 
     // ===== Scroll progress bar =====
     const progressBar = document.getElementById("scrollProgress");
