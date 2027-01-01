@@ -2475,6 +2475,14 @@
       if (tag) {
         badge.textContent = `${tag} • Windows x64`;
         document.getElementById("ideStatusVer").textContent = tag;
+        const navDl = document.getElementById("navDownload");
+        if (navDl) navDl.textContent = currentLang === "pt" ? `Baixar ${tag}` : `Download ${tag}`;
+        const heroDlSpan = document.querySelector("#heroDownload span");
+        if (heroDlSpan) heroDlSpan.textContent = currentLang === "pt" ? `Baixar ${tag} para Windows` : `Download ${tag} for Windows`;
+        const footerDlSpan = document.querySelector("#footerDownload span");
+        if (footerDlSpan) footerDlSpan.textContent = currentLang === "pt" ? `Baixar ${tag} para Windows` : `Download ${tag} for Windows`;
+        const dcDl = document.getElementById("dcBtnDl");
+        if (dcDl) dcDl.textContent = currentLang === "pt" ? `Baixar ${tag}` : `Download ${tag}`;
       }
       if (asset && asset.browser_download_url) {
         ["heroDownload", "navDownload", "footerDownload"].forEach((id) => {
