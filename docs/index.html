@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnyxCode — Native Rust Code Editor</title>
+  <meta name="description" content="A fast, lightweight native Rust code editor with VS Code extensions, 15 themes, ConPTY terminal, LSP/DAP, and localized Discord Rich Presence." />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
+  <style>
+    :root {
+      --bg: #08080b;
+      --bg-elev: #111116;
+      --bg-card: rgba(18, 18, 24, 0.82);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(139, 158, 255, 0.38);
+      --text: #eef0f6;
+      --muted: #989fb3;
+      --accent: #7c8cff;
+      --accent-2: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --font: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 480px at 50% -10%, rgba(124, 140, 255, 0.16), transparent 65%),
+        radial-gradient(700px 380px at 85% 20%, rgba(56, 189, 248, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(8, 8, 11, 0.76);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-btn, .ghost-btn, .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .lang-btn:hover { color: var(--text); border-color: var(--border-hover); }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), #5b6cf9);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 20px;
+      box-shadow: 0 8px 28px rgba(124, 140, 255, 0.28);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(124, 140, 255, 0.42);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 88px 0 64px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-family: var(--mono);
+      margin-bottom: 24px;
+    }
+
+    .badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .hero-logo {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 24px;
+      display: block;
+      filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 62px);
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      max-width: 780px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #9ca7c4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0 auto 34px;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 18.5px);
+    }
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-cta .primary-btn,
+    .hero-cta .ghost-btn {
+      padding: 13px 24px;
+      font-size: 15px;
+    }
+
+    .release-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-family: var(--mono);
+      min-height: 20px;
+    }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 44px auto 0;
+      max-width: 860px;
+    }
+
+    .stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat .val {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-family: var(--mono);
+      color: #fff;
+    }
+
+    .stat .lbl {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Section */
+    section { padding: 64px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 40px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(26px, 3.6vw, 36px);
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card.span-2 { grid-column: span 2; }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(124, 140, 255, 0.12);
+      border: 1px solid rgba(124, 140, 255, 0.24);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: #c7d0eb;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    /* Roadmap / Honest Notes */
+    .notes-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 28px;
+    }
+
+    .note-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .note-dot {
+      flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .note-item strong { color: var(--text); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .bento { grid-template-columns: 1fr; }
+      .card.span-2 { grid-column: span 1; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .notes-box { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="OnyxCode logo" />
+        <span>OnyxCode</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#status" data-i18n="nav_status">Current Status</a>
+        <a href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener" data-i18n="nav_releases">Releases</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" type="button">PT-BR</button>
+        <a class="primary-btn" id="navDownload" href="https://github.com/EduBarthy2013/OnyxCode/releases/latest" target="_blank" rel="noopener" data-i18n="nav_download">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="dot"></span>
+          <span id="versionBadge">Native Rust • Windows x64</span>
+        </div>
+
+        <img class="hero-logo" src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="OnyxCode" />
+
+        <h1 data-i18n="hero_title">Code at native speed. Zero Electron bloat.</h1>
+        <p class="subtitle" data-i18n="hero_sub">
+          OnyxCode is a lightweight desktop code editor built 100% in Rust with VS Code-inspired ergonomics, extensions support, 15 Obsidian themes, ConPTY terminal, and localized Discord Rich Presence.
+        </p>
+
+        <div class="hero-cta">
+          <a class="primary-btn" id="heroDownload" href="https://github.com/EduBarthy2013/OnyxCode/releases/latest" target="_blank" rel="noopener">
+            <span data-i18n="cta_download">Download for Windows</span>
+          </a>
+          <a class="ghost-btn" href="https://github.com/EduBarthy2013/OnyxCode" target="_blank" rel="noopener" data-i18n="cta_github">
+            View on GitHub
+          </a>
+        </div>
+        <div class="release-meta" id="releaseMeta" data-i18n="meta_loading">Checking latest release...</div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="val">&lt; 90 MB</div>
+            <div class="lbl" data-i18n="stat_ram">Boot RAM (no Electron)</div>
+          </div>
+          <div class="stat">
+            <div class="val">15</div>
+            <div class="lbl" data-i18n="stat_themes">Built-in themes</div>
+          </div>
+          <div class="stat">
+            <div class="val">218</div>
+            <div class="lbl" data-i18n="stat_icons">Discord file icons</div>
+          </div>
+          <div class="stat">
+            <div class="val">6</div>
+            <div class="lbl" data-i18n="stat_langs">Interface languages</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="feat_title">Built for speed and familiarity</h2>
+          <p data-i18n="feat_sub">Everything you expect from a modern editor in a single native executable.</p>
+        </div>
+
+        <div class="bento">
+          <article class="card span-2">
+            <div class="card-icon">RS</div>
+            <h3 data-i18n="f1_title">100% Native Rust Architecture</h3>
+            <p data-i18n="f1_desc">
+              Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Instant startup, crisp HiDPI rendering, lazy-loaded font previews, and under 90 MB RAM at idle — no bundled Chromium runtime.
+            </p>
+            <div class="pill-row">
+              <span class="pill">eframe / egui</span>
+              <span class="pill">ropey</span>
+              <span class="pill">syntect</span>
+              <span class="pill">tokio</span>
+              <span class="pill">portable-pty</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">TH</div>
+            <h3 data-i18n="f2_title">15 Themes &amp; Obsidian Default</h3>
+            <p data-i18n="f2_desc">
+              Starts in sleek Obsidian Black with instant switching across 15 curated dark and light themes, custom contours, and live font preview.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">EX</div>
+            <h3 data-i18n="f3_title">VS Code Extensions &amp; WebView2</h3>
+            <p data-i18n="f3_desc">
+              Browse and install extensions from the marketplace with an isolated Node.js extension host and embedded WebView2 sidebar containers.
+            </p>
+          </article>
+
+          <article class="card span-2">
+            <div class="card-icon">DC</div>
+            <h3 data-i18n="f4_title">Localized Discord Rich Presence</h3>
+            <p data-i18n="f4_desc">
+              Automatic Discord IPC integration with no bot required. Matches your active app language, displays 218 vscord file icons with the OnyxCode corner badge, supports 34+ customizable template variables, and includes a localized View Website button.
+            </p>
+            <div class="pill-row">
+              <span class="pill">{file_name}</span>
+              <span class="pill">{git_branch}</span>
+              <span class="pill">{workspace}</span>
+              <span class="pill">{problems_count}</span>
+              <span class="pill">{line_count}</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">&gt;_</div>
+            <h3 data-i18n="f5_title">Integrated ConPTY Terminal</h3>
+            <p data-i18n="f5_desc">
+              True 2D terminal grid supporting Windows ConPTY cursor sequences, colors, fast repainting, and standard PowerShell / CMD editing keys.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">GT</div>
+            <h3 data-i18n="f6_title">Git, GitHub &amp; Workspaces</h3>
+            <p data-i18n="f6_desc">
+              Built-in GitHub Device Code sign-in, repository browser, automatic expired-token handling, Command Palette, fuzzy file finder, and multi-split editing.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">i18</div>
+            <h3 data-i18n="f7_title">6 Languages &amp; Onboarding</h3>
+            <p data-i18n="f7_desc">
+              Includes a guided first-run wizard for theme, font, keybindings, and account setup across Portuguese, English, Spanish, French, and German.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="status_title">Transparent current status</h2>
+          <p data-i18n="status_sub">Real limitations in the current Windows builds so you know exactly what to expect.</p>
+        </div>
+
+        <div class="notes-box">
+          <div class="note-item">
+            <span class="note-dot"></span>
+            <span data-i18n="n1"><strong>Windows x64 first:</strong> Official releases currently target Windows 10/11 (x64). Linux/macOS ports are planned later.</span>
+          </div>
+          <div class="note-item">
+            <span class="note-dot"></span>
+            <span data-i18n="n2"><strong>SmartScreen warning:</strong> Builds are not yet signed with a paid EV code-signing certificate, so Windows may show an unverified publisher prompt.</span>
+          </div>
+          <div class="note-item">
+            <span class="note-dot"></span>
+            <span data-i18n="n3"><strong>Extension parity:</strong> Complex proprietary or heavyweight VS Code extensions may still hit unimplemented internal APIs.</span>
+          </div>
+          <div class="note-item">
+            <span class="note-dot"></span>
+            <span data-i18n="n4"><strong>Google Sign-In paused:</strong> Temporarily disabled while OAuth remains in Google Cloud Testing mode. GitHub sign-in works normally.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span data-i18n="footer_copy">© 2027 OnyxCode — Built in Rust. Closed-source releases on GitHub.</span>
+      <div class="footer-links">
+        <a href="https://github.com/EduBarthy2013/OnyxCode" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener" data-i18n="nav_releases">Releases</a>
+        <a href="https://github.com/EduBarthy2013/OnyxCode/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_features: "Features",
+        nav_status: "Current Status",
+        nav_releases: "Releases",
+        nav_download: "Download",
+        hero_title: "Code at native speed. Zero Electron bloat.",
+        hero_sub: "OnyxCode is a lightweight desktop code editor built 100% in Rust with VS Code-inspired ergonomics, extensions support, 15 Obsidian themes, ConPTY terminal, and localized Discord Rich Presence.",
+        cta_download: "Download for Windows",
+        cta_github: "View on GitHub",
+        meta_loading: "Checking latest release...",
+        meta_fallback: "Available on GitHub Releases (Windows x64)",
+        stat_ram: "Boot RAM (no Electron)",
+        stat_themes: "Built-in themes",
+        stat_icons: "Discord file icons",
+        stat_langs: "Interface languages",
+        feat_title: "Built for speed and familiarity",
+        feat_sub: "Everything you expect from a modern editor in a single native executable.",
+        f1_title: "100% Native Rust Architecture",
+        f1_desc: "Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Instant startup, crisp HiDPI rendering, lazy-loaded font previews, and under 90 MB RAM at idle — no bundled Chromium runtime.",
+        f2_title: "15 Themes & Obsidian Default",
+        f2_desc: "Starts in sleek Obsidian Black with instant switching across 15 curated dark and light themes, custom contours, and live font preview.",
+        f3_title: "VS Code Extensions & WebView2",
+        f3_desc: "Browse and install extensions from the marketplace with an isolated Node.js extension host and embedded WebView2 sidebar containers.",
+        f4_title: "Localized Discord Rich Presence",
+        f4_desc: "Automatic Discord IPC integration with no bot required. Matches your active app language, displays 218 vscord file icons with the OnyxCode corner badge, supports 34+ customizable template variables, and includes a localized View Website button.",
+        f5_title: "Integrated ConPTY Terminal",
+        f5_desc: "True 2D terminal grid supporting Windows ConPTY cursor sequences, colors, fast repainting, and standard PowerShell / CMD editing keys.",
+        f6_title: "Git, GitHub & Workspaces",
+        f6_desc: "Built-in GitHub Device Code sign-in, repository browser, automatic expired-token handling, Command Palette, fuzzy file finder, and multi-split editing.",
+        f7_title: "6 Languages & Onboarding",
+        f7_desc: "Includes a guided first-run wizard for theme, font, keybindings, and account setup across Portuguese, English, Spanish, French, and German.",
+        status_title: "Transparent current status",
+        status_sub: "Real limitations in the current Windows builds so you know exactly what to expect.",
+        n1: "<strong>Windows x64 first:</strong> Official releases currently target Windows 10/11 (x64). Linux/macOS ports are planned later.",
+        n2: "<strong>SmartScreen warning:</strong> Builds are not yet signed with a paid EV code-signing certificate, so Windows may show an unverified publisher prompt.",
+        n3: "<strong>Extension parity:</strong> Complex proprietary or heavyweight VS Code extensions may still hit unimplemented internal APIs.",
+        n4: "<strong>Google Sign-In paused:</strong> Temporarily disabled while OAuth remains in Google Cloud Testing mode. GitHub sign-in works normally.",
+        footer_copy: "© 2027 OnyxCode — Built in Rust. Closed-source releases on GitHub."
+      },
+      pt: {
+        nav_features: "Recursos",
+        nav_status: "Status Atual",
+        nav_releases: "Versões",
+        nav_download: "Baixar",
+        hero_title: "Programe em velocidade nativa. Zero peso do Electron.",
+        hero_sub: "O OnyxCode é um editor de código leve feito 100% em Rust, com ergonomia inspirada no VS Code, suporte a extensões, 15 temas Obsidian, terminal ConPTY e Discord Rich Presence traduzido.",
+        cta_download: "Baixar para Windows",
+        cta_github: "Ver no GitHub",
+        meta_loading: "Verificando última versão...",
+        meta_fallback: "Disponível no GitHub Releases (Windows x64)",
+        stat_ram: "RAM no boot (sem Electron)",
+        stat_themes: "Temas integrados",
+        stat_icons: "Ícones no Discord",
+        stat_langs: "Idiomas da interface",
+        feat_title: "Feito para velocidade e familiaridade",
+        feat_sub: "Tudo o que você espera de um editor moderno em um único executável nativo.",
+        f1_title: "Arquitetura 100% Rust Nativa",
+        f1_desc: "Baseado em eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, carregamento sob demanda de fontes e menos de 90 MB de RAM parado — sem Chromium embutido.",
+        f2_title: "15 Temas & Padrão Obsidian",
+        f2_desc: "Abre no tema Onyx Black com troca instantânea entre 15 temas escuros e claros, contornos nítidos e pré-visualização de fontes.",
+        f3_title: "Extensões do VS Code & WebView2",
+        f3_desc: "Navegue e instale extensões do marketplace com host Node.js isolado e suporte a painéis WebView2 integrados na barra lateral.",
+        f4_title: "Discord Rich Presence Traduzido",
+        f4_desc: "Integração direta via Discord IPC sem precisar de bot. Acompanha o idioma do app, exibe 218 ícones do vscord com a logo do OnyxCode no canto, aceita 34+ variáveis de template e inclui o botão Ver Site.",
+        f5_title: "Terminal ConPTY Integrado",
+        f5_desc: "Grade 2D real com suporte a sequências de cursor ConPTY do Windows, cores, atualização rápida e atalhos padrão do PowerShell / CMD.",
+        f6_title: "Git, GitHub & Workspaces",
+        f6_desc: "Login GitHub por Device Code, navegador de repositórios, logout automático em token expirado, paleta de comandos, busca rápida e editor dividido.",
+        f7_title: "6 Idiomas & Configuração Inicial",
+        f7_desc: "Assistente de boas-vindas guiado para escolher tema, fonte, atalhos e conta em Português, Inglês, Espanhol, Francês e Alemão.",
+        status_title: "Status atual transparente",
+        status_sub: "Limitações reais das builds atuais para Windows para você saber exatamente o que esperar.",
+        n1: "<strong>Foco inicial em Windows x64:</strong> As releases oficiais atuais são para Windows 10/11 (x64). Portes para Linux/macOS virão depois.",
+        n2: "<strong>Aviso do SmartScreen:</strong> O executável ainda não possui assinatura EV paga, então o Windows pode exibir aviso de editor desconhecido.",
+        n3: "<strong>Paridade de extensões:</strong> Extensões proprietárias ou muito complexas do VS Code ainda podem chamar APIs internas não implementadas.",
+        n4: "<strong>Login Google pausado:</strong> Desativado temporariamente enquanto o OAuth segue em modo Testing no Google Cloud. O login GitHub funciona normalmente.",
+        footer_copy: "© 2027 OnyxCode — Feito em Rust. Releases oficiais no GitHub."
+      }
+    };
+
+    let currentLang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+    let cachedRelease = null;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.getElementById("langToggle").textContent = lang === "pt" ? "EN" : "PT-BR";
+      updateReleaseText();
+    }
+
+    function updateReleaseText() {
+      const meta = document.getElementById("releaseMeta");
+      const badge = document.getElementById("versionBadge");
+      if (!cachedRelease) {
+        meta.textContent = I18N[currentLang].meta_fallback;
+        return;
+      }
+      const tag = cachedRelease.tag_name || "";
+      const asset = (cachedRelease.assets || []).find((a) => a.name && a.name.toLowerCase().endsWith(".exe"));
+      const sizeMb = asset ? (asset.size / (1024 * 1024)).toFixed(1) + " MB" : "";
+      if (tag) {
+        badge.textContent = `${tag} • Windows x64`;
+      }
+      if (asset && asset.browser_download_url) {
+        document.getElementById("heroDownload").href = asset.browser_download_url;
+        document.getElementById("navDownload").href = asset.browser_download_url;
+        meta.textContent = currentLang === "pt"
+          ? `Última versão: ${tag} (${asset.name}${sizeMb ? " • " + sizeMb : ""})`
+          : `Latest release: ${tag} (${asset.name}${sizeMb ? " • " + sizeMb : ""})`;
+      } else {
+        meta.textContent = currentLang === "pt"
+          ? `Última versão: ${tag} • Windows x64`
+          : `Latest release: ${tag} • Windows x64`;
+      }
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      applyLang(currentLang === "pt" ? "en" : "pt");
+    });
+
+    applyLang(currentLang);
+
+    fetch("https://api.github.com/repos/EduBarthy2013/OnyxCode/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.tag_name) {
+          cachedRelease = data;
+          updateReleaseText();
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
