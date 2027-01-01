@@ -16,8 +16,8 @@
 
 <br />
 
-<a href="https://github.com/EduBarthy2013/OnyxCode/releases/latest/download/onyx.exe">
-  <img src="https://img.shields.io/badge/Download%20OnyxCode%20for%20Windows-onyx.exe-1f6feb?style=for-the-badge&logo=windows" alt="Download OnyxCode for Windows" />
+<a href="https://github.com/EduBarthy2013/OnyxCode/releases/latest/download/OnyxCode.exe">
+  <img src="https://img.shields.io/badge/Download%20OnyxCode%20for%20Windows-OnyxCode.exe-1f6feb?style=for-the-badge&logo=windows" alt="Download OnyxCode for Windows" />
 </a>
 
 </div>
@@ -49,8 +49,8 @@
 
 ## 📥 Installation
 
-1. Download **`onyx.exe`** from the [latest release](https://github.com/EduBarthy2013/OnyxCode/releases/latest).
-2. Run **`onyx.exe`** directly — no installer required.
+1. Download **`OnyxCode.exe`** from the [latest release](https://github.com/EduBarthy2013/OnyxCode/releases/latest).
+2. Run **`OnyxCode.exe`** directly — no installer required.
 3. > **Windows SmartScreen note:** Because this preview build is not yet code-signed, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.
 
 ---
