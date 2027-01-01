@@ -50,22 +50,26 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html {
-      scroll-behavior: smooth;
       background: var(--chrome-bg);
-      scrollbar-width: thin;
-      scrollbar-color: #27272F #09090B;
     }
 
-    /* Custom Onyx Black scrollbar */
+    /* Firefox-only fallback (must NOT be set on Chromium, or it disables ::-webkit-scrollbar!) */
+    @supports not selector(::-webkit-scrollbar) {
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: #2C2C36 #09090B;
+      }
+    }
+
+    /* Custom Onyx Black scrollbar (Chrome / Edge / Brave / Opera) */
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: #09090B; }
     ::-webkit-scrollbar-thumb {
-      background: #27272F;
+      background: #2C2C36;
       border-radius: 999px;
       border: 2px solid #09090B;
-      transition: background 0.15s ease;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #3F3F4D; }
+    ::-webkit-scrollbar-thumb:hover { background: #464654; }
     ::-webkit-scrollbar-thumb:active { background: #646476; }
     ::-webkit-scrollbar-corner { background: #09090B; }
     ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
@@ -1039,33 +1043,28 @@
     .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .footer-links a:hover { color: var(--text-bright); }
 
-    /* ===== Global interactive mouse lighting ===== */
+    /* ===== Global GPU-composited mouse lighting (zero repaint / zero layout thrash) ===== */
     #cursorGlow {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 560px;
+      height: 560px;
+      margin: -280px 0 0 -280px;
+      border-radius: 50%;
       pointer-events: none;
       z-index: 0;
       background: radial-gradient(
-        620px circle at var(--cgx, 50vw) var(--cgy, 22vh),
-        rgba(255, 255, 255, 0.055),
-        rgba(228, 228, 231, 0.018) 38%,
+        circle at center,
+        rgba(255, 255, 255, 0.06),
+        rgba(228, 228, 231, 0.018) 42%,
         transparent 70%
       );
-      transition: opacity 0.35s ease;
+      transform: translate3d(50vw, 22vh, 0);
+      will-change: transform;
     }
 
-    #gridLit {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-      background-size: 52px 52px;
-      mask-image: radial-gradient(300px circle at var(--cgx, 50vw) var(--cgy, 22vh), rgba(0, 0, 0, 0.85), transparent 78%);
-      -webkit-mask-image: radial-gradient(300px circle at var(--cgx, 50vw) var(--cgy, 22vh), rgba(0, 0, 0, 0.85), transparent 78%);
-    }
+    #gridLit { display: none; }
 
     .nav-links a {
       position: relative;
@@ -2704,48 +2703,66 @@
       });
     });
 
-    // ===== GPU-smooth scroll progress bar (lerped inside rAF) =====
+    // ===== GPU-only scroll progress bar + cursor glow (zero layout reflow / zero mask repaint) =====
     const progressBar = document.getElementById("scrollProgress");
+    const glowEl = document.getElementById("cursorGlow");
     let progTarget = 0;
     let progCurrent = 0;
+    let tx = window.innerWidth * 0.5, ty = window.innerHeight * 0.22;
+    let cx = tx, cy = ty;
+    let rafId = null;
+
+    const scheduleRaf = () => {
+      if (rafId === null) rafId = requestAnimationFrame(rafLoop);
+    };
+
     const updateProgressTarget = () => {
       const h = document.documentElement.scrollHeight - window.innerHeight;
       progTarget = h > 0 ? Math.max(0, Math.min(1, window.scrollY / h)) : 0;
+      scheduleRaf();
     };
+
     window.addEventListener("scroll", updateProgressTarget, { passive: true });
     window.addEventListener("resize", updateProgressTarget, { passive: true });
-    updateProgressTarget();
-
-    // ===== Global smooth mouse lighting + subtle 3D IDE tilt + progress bar =====
-    const rootStyle = document.documentElement.style;
-    const ideWin = document.getElementById("ideWindow");
-    let tx = window.innerWidth * 0.5, ty = window.innerHeight * 0.22;
-    let cx = tx, cy = ty;
     document.addEventListener("mousemove", (e) => {
       tx = e.clientX;
       ty = e.clientY;
+      scheduleRaf();
     }, { passive: true });
+
     function rafLoop() {
-      cx += (tx - cx) * 0.1;
-      cy += (ty - cy) * 0.1;
-      rootStyle.setProperty("--cgx", `${cx}px`);
-      rootStyle.setProperty("--cgy", `${cy}px`);
-      progCurrent += (progTarget - progCurrent) * 0.18;
-      if (Math.abs(progTarget - progCurrent) < 0.0005) progCurrent = progTarget;
+      rafId = null;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      cx += dx * 0.14;
+      cy += dy * 0.14;
+      const glowMoving = Math.abs(dx) > 0.4 || Math.abs(dy) > 0.4;
+      if (glowEl) glowEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+
+      const dp = progTarget - progCurrent;
+      progCurrent += dp * 0.22;
+      const progMoving = Math.abs(dp) > 0.0006;
+      if (!progMoving) progCurrent = progTarget;
       if (progressBar) progressBar.style.transform = `scaleX(${progCurrent.toFixed(4)})`;
-      if (ideWin && window.innerWidth > 900) {
-        const r = ideWin.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < window.innerHeight) {
-          const rx = ((cy - (r.top + r.height / 2)) / r.height) * -2.2;
-          const ry = ((cx - (r.left + r.width / 2)) / r.width) * 2.2;
-          const clx = Math.max(-1.6, Math.min(1.6, rx));
-          const cly = Math.max(-1.6, Math.min(1.6, ry));
-          ideWin.style.transform = `perspective(1400px) rotateX(${clx.toFixed(2)}deg) rotateY(${cly.toFixed(2)}deg)`;
-        }
-      }
-      requestAnimationFrame(rafLoop);
+
+      if (glowMoving || progMoving) scheduleRaf();
     }
-    requestAnimationFrame(rafLoop);
+    updateProgressTarget();
+    scheduleRaf();
+
+    // Lightweight hover-only 3D tilt on IDE preview (never runs during scroll)
+    const ideWin = document.getElementById("ideWindow");
+    if (ideWin && window.innerWidth > 900) {
+      ideWin.addEventListener("mousemove", (e) => {
+        const r = ideWin.getBoundingClientRect();
+        const rx = ((e.clientY - (r.top + r.height / 2)) / r.height) * -2.2;
+        const ry = ((e.clientX - (r.left + r.width / 2)) / r.width) * 2.2;
+        ideWin.style.transform = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }, { passive: true });
+      ideWin.addEventListener("mouseleave", () => {
+        ideWin.style.transform = "perspective(1400px) rotateX(0deg) rotateY(0deg)";
+      }, { passive: true });
+    }
 
     // ===== Smooth animated anchor scrolling + active nav tracking =====
     document.querySelectorAll('header a[href^="#"]').forEach((link) => {
