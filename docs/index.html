@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OnyxCode — Native Rust Code Editor</title>
-  <meta name="description" content="Editor de código desktop 100% Rust nativo. Zero Electron, tema Onyx Black, extensões do VS Code, terminal ConPTY e Discord Rich Presence traduzido." />
+  <meta name="description" content="OnyxCode é um editor de código desktop 100% Rust nativo (~80 MB RAM no boot), tema Onyx Black, 15 paletas, extensões VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido." />
+  <meta property="og:title" content="OnyxCode — Native Rust Code Editor" />
+  <meta property="og:description" content="Velocidade nativa. Zero peso do Electron. 15 temas, extensões VS Code, ConPTY 2D e Discord Rich Presence com 218 ícones." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
   <style>
     :root {
@@ -16,7 +19,8 @@
       --hover-bg: #18181D;
       --selection-bg: rgba(42, 47, 61, 0.8);
       --border: #1E1E24;
-      --border-strong: #2E2E38;
+      --border-strong: #2C2C35;
+      --border-bright: #3F3F4B;
       --text: #D4D4D8;
       --text-bright: #FFFFFF;
       --text-dim: #7A7A86;
@@ -25,19 +29,10 @@
       --warning: #FBBF24;
       --error: #F87171;
 
-      /* Syntax tokens (used strictly inside IDE preview) */
-      --tok-kw: #7CA6F7;
-      --tok-type: #4EC9B0;
-      --tok-str: #CE9178;
-      --tok-cmt: #5A606B;
-      --tok-num: #B5CEA8;
-      --tok-fn: #DCDCAA;
-      --tok-mac: #C586C0;
-      --tok-op: #D4D4D8;
-
       --font: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
       --radius: 12px;
+      --maxw: 1140px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,37 +40,37 @@
 
     body {
       font-family: var(--font);
-      background-color: var(--chrome-bg);
+      background: var(--chrome-bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle architectural obsidian grid in top hero only */
+    /* Subtle architectural obsidian grid & radial light */
     .hero-backdrop {
       position: absolute;
       inset: 0 0 auto 0;
-      height: 760px;
+      height: 820px;
       pointer-events: none;
       z-index: 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 0%, #000 35%, transparent 100%);
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 80% 72% at 50% 0%, #000 32%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 0%, #000 32%, transparent 100%);
     }
 
     .hero-glow {
       position: absolute;
-      top: -220px;
+      top: -240px;
       left: 50%;
       transform: translateX(-50%);
-      width: 960px;
-      height: 460px;
-      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.055) 0%, transparent 68%);
+      width: 1080px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.06) 0%, transparent 66%);
       pointer-events: none;
       z-index: 0;
     }
@@ -86,7 +81,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1120px;
+      max-width: var(--maxw);
       margin: 0 auto;
       padding: 0 24px;
     }
@@ -120,29 +115,20 @@
       color: var(--text-bright);
     }
 
-    .brand img {
-      width: 24px;
-      height: 24px;
-      display: block;
-      border-radius: 5px;
-    }
+    .brand img { width: 24px; height: 24px; border-radius: 5px; display: block; }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
-      font-size: 13.5px;
+      gap: 20px;
+      font-size: 13px;
       color: var(--text-dim);
     }
 
-    .nav-links a { transition: color 0.15s ease; }
+    .nav-links a { transition: color 0.15s ease; white-space: nowrap; }
     .nav-links a:hover { color: var(--text-bright); }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
 
     .btn-primary, .btn-secondary, .lang-btn {
       display: inline-flex;
@@ -150,7 +136,7 @@
       justify-content: center;
       gap: 8px;
       font-family: var(--font);
-      font-weight: 550;
+      font-weight: 560;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
@@ -161,15 +147,11 @@
       border: 1px solid var(--border);
       color: var(--text-dim);
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       padding: 6px 10px;
     }
 
-    .lang-btn:hover {
-      color: var(--text-bright);
-      border-color: var(--border-strong);
-      background: var(--hover-bg);
-    }
+    .lang-btn:hover { color: var(--text-bright); border-color: var(--border-strong); background: var(--hover-bg); }
 
     .btn-primary {
       background: var(--text-bright);
@@ -179,11 +161,7 @@
       padding: 7px 14px;
     }
 
-    .btn-primary:hover {
-      background: #E4E4E7;
-      border-color: #E4E4E7;
-      transform: translateY(-1px);
-    }
+    .btn-primary:hover { background: #E4E4E7; border-color: #E4E4E7; transform: translateY(-1px); }
 
     .btn-secondary {
       background: var(--input-bg);
@@ -196,13 +174,13 @@
     .btn-secondary:hover {
       background: var(--hover-bg);
       color: var(--text-bright);
-      border-color: #3F3F4D;
+      border-color: var(--border-bright);
       transform: translateY(-1px);
     }
 
     /* Hero */
     .hero {
-      padding: 72px 0 40px;
+      padding: 68px 0 36px;
       text-align: center;
     }
 
@@ -210,47 +188,41 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       background: var(--editor-bg);
       border: 1px solid var(--border-strong);
       color: var(--text);
       font-family: var(--mono);
       font-size: 12px;
-      margin-bottom: 28px;
-      transition: border-color 0.15s ease;
+      margin-bottom: 26px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .release-pill:hover { border-color: #52525E; }
-
-    .release-pill .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--added);
-    }
+    .release-pill:hover { border-color: var(--border-bright); background: var(--active-line); }
+    .release-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--added); }
 
     .hero-logo {
-      width: 78px;
-      height: 78px;
+      width: 80px;
+      height: 80px;
       display: block;
       margin: 0 auto 22px;
-      filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.85));
+      filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.9));
     }
 
     h1 {
-      font-size: clamp(36px, 5.8vw, 60px);
-      line-height: 1.06;
+      font-size: clamp(36px, 5.8vw, 62px);
+      line-height: 1.05;
       letter-spacing: -0.04em;
-      font-weight: 750;
+      font-weight: 760;
       color: var(--text-bright);
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto 16px;
     }
 
     .hero-sub {
-      max-width: 600px;
-      margin: 0 auto 30px;
+      max-width: 620px;
+      margin: 0 auto 28px;
       font-size: clamp(15.5px, 1.8vw, 17.5px);
       color: var(--text-dim);
       line-height: 1.6;
@@ -266,23 +238,36 @@
     }
 
     .hero-cta .btn-primary,
-    .hero-cta .btn-secondary {
-      padding: 11px 20px;
-      font-size: 14px;
-      border-radius: 9px;
-    }
+    .hero-cta .btn-secondary { padding: 11px 22px; font-size: 14px; border-radius: 9px; }
 
     .release-meta {
       font-family: var(--mono);
       font-size: 12px;
       color: var(--text-dim);
       min-height: 18px;
+      margin-bottom: 16px;
+    }
+
+    .trust-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .trust-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Interactive Workbench Preview */
     .preview-wrap {
-      margin: 46px auto 0;
-      max-width: 1040px;
+      margin: 44px auto 0;
+      max-width: 1060px;
       text-align: left;
     }
 
@@ -305,12 +290,13 @@
       --p-fn: #DCDCAA;
       --p-mac: #C586C0;
 
+      position: relative;
       background: var(--p-editor);
       border: 1px solid var(--p-border);
       border-radius: 12px;
       overflow: hidden;
       box-shadow:
-        0 32px 90px rgba(0, 0, 0, 0.78),
+        0 34px 100px rgba(0, 0, 0, 0.82),
         0 0 0 1px rgba(255, 255, 255, 0.03) inset;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
@@ -323,50 +309,32 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       padding: 0 12px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--p-dim);
       user-select: none;
     }
 
-    .ide-title-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .ide-title-left img {
-      width: 16px;
-      height: 16px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .ide-menus {
-      display: flex;
-      gap: 11px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
+    .ide-title-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .ide-title-left img { width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; }
+    .ide-menus { display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
 
     .ide-cmd {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 38px;
+      gap: 7px;
+      padding: 3px 26px;
       background: var(--p-input);
       border: 1px solid var(--p-border);
       border-radius: 6px;
       color: var(--p-dim);
       font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
 
-    .ide-title-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .ide-cmd:hover { border-color: var(--p-accent); color: var(--p-bright); }
+
+    .ide-title-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
     .ide-theme-btn {
       display: inline-flex;
@@ -384,23 +352,13 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .ide-theme-btn:hover {
-      border-color: var(--p-accent);
-      background: var(--p-hover);
-    }
-
-    .ide-theme-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--p-accent);
-      flex-shrink: 0;
-    }
+    .ide-theme-btn:hover { border-color: var(--p-accent); background: var(--p-hover); }
+    .ide-theme-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--p-accent); flex-shrink: 0; }
 
     .ide-body {
       display: grid;
-      grid-template-columns: 44px 206px 1fr;
-      height: 360px;
+      grid-template-columns: 44px 206px 1fr 64px;
+      height: 390px;
     }
 
     .ide-activity {
@@ -423,10 +381,7 @@
       position: relative;
     }
 
-    .ide-activity .act-item.active {
-      color: var(--p-bright);
-    }
-
+    .ide-activity .act-item.active { color: var(--p-bright); }
     .ide-activity .act-item.active::before {
       content: "";
       position: absolute;
@@ -447,7 +402,7 @@
 
     .ide-sb-head {
       padding: 9px 14px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.08em;
       color: var(--p-dim);
@@ -468,7 +423,7 @@
     }
 
     .ide-tree-item.indent { padding-left: 26px; }
-    .ide-tree-item.folder { color: var(--p-dim); font-size: 12px; cursor: default; }
+    .ide-tree-item.folder { color: var(--p-dim); font-size: 11.5px; cursor: default; }
     .ide-tree-item:not(.folder):hover { background: var(--p-hover); }
     .ide-tree-item.active {
       background: var(--p-active);
@@ -476,21 +431,9 @@
       border-left-color: var(--p-accent);
     }
 
-    .file-tag {
-      font-family: var(--mono);
-      font-size: 9.5px;
-      font-weight: 700;
-      width: 18px;
-      text-align: center;
-      flex-shrink: 0;
-    }
+    .file-tag { font-family: var(--mono); font-size: 9.5px; font-weight: 700; width: 18px; text-align: center; flex-shrink: 0; }
 
-    .ide-main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--p-editor);
-    }
+    .ide-main { display: flex; flex-direction: column; min-width: 0; background: var(--p-editor); }
 
     .ide-tabs {
       height: 34px;
@@ -504,7 +447,7 @@
     .ide-tab {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       padding: 0 14px;
       font-size: 12px;
       color: var(--p-dim);
@@ -516,44 +459,40 @@
     }
 
     .ide-tab:hover { color: var(--p-text); background: var(--p-hover); }
+    .ide-tab.active { background: var(--p-editor); color: var(--p-bright); border-top-color: var(--p-accent); }
+    .ide-tab .x { font-size: 11px; opacity: 0.45; margin-left: 4px; }
 
-    .ide-tab.active {
-      background: var(--p-editor);
-      color: var(--p-bright);
-      border-top-color: var(--p-accent);
-    }
-
-    .ide-tab .x {
+    .ide-breadcrumb {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
       font-size: 11px;
-      opacity: 0.45;
-      margin-left: 4px;
+      color: var(--p-dim);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
     }
 
     .ide-code {
       flex: 1;
-      padding: 16px 0;
+      padding: 12px 0;
       font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.65;
+      font-size: 12.2px;
+      line-height: 1.68;
       overflow: auto;
       color: var(--p-text);
     }
 
-    .code-line {
-      display: flex;
-      padding: 0 18px 0 0;
-      white-space: pre;
-    }
-
+    .code-line { display: flex; padding: 0 14px 0 0; white-space: pre; }
     .code-line.hl { background: var(--p-active); }
 
     .ln {
-      width: 44px;
+      width: 42px;
       flex-shrink: 0;
       text-align: right;
-      padding-right: 16px;
+      padding-right: 14px;
       color: var(--p-dim);
-      opacity: 0.55;
+      opacity: 0.5;
       user-select: none;
     }
 
@@ -564,6 +503,22 @@
     .tok-num { color: var(--p-num); }
     .tok-fn { color: var(--p-fn); }
     .tok-mac { color: var(--p-mac); }
+
+    .ide-minimap {
+      background: var(--p-editor);
+      border-left: 1px solid var(--p-border);
+      padding: 46px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0.55;
+      user-select: none;
+    }
+
+    .mm-line { height: 2px; border-radius: 2px; background: var(--p-dim); opacity: 0.45; }
+    .mm-line.kw { background: var(--p-kw); opacity: 0.7; }
+    .mm-line.str { background: var(--p-str); opacity: 0.65; }
+    .mm-line.ty { background: var(--p-type); opacity: 0.65; }
 
     .ide-status {
       height: 24px;
@@ -578,11 +533,48 @@
       color: var(--p-dim);
     }
 
-    .ide-status-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .ide-status-group { display: flex; align-items: center; gap: 14px; }
+
+    /* Simulated Command Palette overlay inside preview */
+    .ide-palette {
+      position: absolute;
+      top: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 90%);
+      background: var(--p-chrome);
+      border: 1px solid var(--p-accent);
+      border-radius: 9px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: none;
+      z-index: 20;
     }
+
+    .ide-palette.open { display: block; }
+    .ide-palette-input {
+      width: 100%;
+      background: var(--p-input);
+      border: none;
+      border-bottom: 1px solid var(--p-border);
+      color: var(--p-bright);
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .ide-palette-item {
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--p-text);
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .ide-palette-item:hover { background: var(--p-active); color: var(--p-bright); }
+    .ide-palette-item kbd { font-size: 10px; opacity: 0.7; }
 
     .theme-strip {
       display: flex;
@@ -597,7 +589,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: var(--editor-bg);
       border: 1px solid var(--border);
@@ -608,80 +600,54 @@
     }
 
     .theme-chip:hover { color: var(--text-bright); border-color: var(--border-strong); }
-    .theme-chip.active {
-      color: var(--text-bright);
-      background: var(--input-bg);
-      border-color: var(--border-strong);
-    }
-
-    .theme-chip .swatch {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
+    .theme-chip.active { color: var(--text-bright); background: var(--input-bg); border-color: var(--border-bright); }
+    .theme-chip .swatch { width: 8px; height: 8px; border-radius: 50%; }
 
     /* Stats divider bar */
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--editor-bg);
-      margin: 64px 0 0;
+      margin: 60px 0 0;
       overflow: hidden;
     }
 
     .stat-cell {
-      padding: 24px 16px;
+      padding: 22px 12px;
       text-align: center;
       border-right: 1px solid var(--border);
     }
 
     .stat-cell:last-child { border-right: none; }
+    .stat-val { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-bright); }
+    .stat-lbl { margin-top: 4px; font-size: 12px; color: var(--text-dim); }
 
-    .stat-val {
-      font-family: var(--mono);
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-bright);
-    }
+    /* Section Headers */
+    section.block { padding: 84px 0 0; }
 
-    .stat-lbl {
-      margin-top: 4px;
-      font-size: 12.5px;
-      color: var(--text-dim);
-    }
-
-    /* Sections */
-    section.block { padding: 80px 0 0; }
-
-    .section-head {
-      max-width: 560px;
-      margin-bottom: 36px;
-    }
+    .section-head { max-width: 600px; margin-bottom: 34px; }
+    .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
 
     .section-kicker {
       font-family: var(--mono);
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
+      font-size: 11px;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
       color: var(--text-dim);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .section-head h2 {
-      font-size: clamp(26px, 3.4vw, 34px);
+      font-size: clamp(26px, 3.4vw, 35px);
       letter-spacing: -0.03em;
       color: var(--text-bright);
-      line-height: 1.15;
+      line-height: 1.14;
       margin-bottom: 10px;
     }
 
-    .section-head p {
-      color: var(--text-dim);
-      font-size: 15px;
-    }
+    .section-head p { color: var(--text-dim); font-size: 15px; }
 
     /* Feature Bento Grid */
     .bento {
@@ -694,12 +660,7 @@
       overflow: hidden;
     }
 
-    .card {
-      background: var(--editor-bg);
-      padding: 28px;
-      transition: background 0.16s ease;
-    }
-
+    .card { background: var(--editor-bg); padding: 28px; transition: background 0.16s ease; }
     .card:hover { background: var(--active-line); }
     .card.span-2 { grid-column: span 2; }
 
@@ -713,30 +674,13 @@
       align-items: center;
       justify-content: center;
       color: var(--text-bright);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .card h3 {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-bright);
-      letter-spacing: -0.015em;
-      margin-bottom: 8px;
-    }
+    .card h3 { font-size: 15.5px; font-weight: 600; color: var(--text-bright); letter-spacing: -0.015em; margin-bottom: 7px; }
+    .card p { font-size: 13.5px; color: var(--text-dim); line-height: 1.6; }
 
-    .card p {
-      font-size: 13.5px;
-      color: var(--text-dim);
-      line-height: 1.6;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 16px;
-    }
-
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
     .pill {
       font-family: var(--mono);
       font-size: 11px;
@@ -747,12 +691,275 @@
       padding: 3px 8px;
     }
 
-    /* Status Grid */
-    .status-grid {
+    /* Discord Rich Presence Showcase */
+    .rpc-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .rpc-panel {
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .rpc-switches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .rpc-switch {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--chrome-bg);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .rpc-switch:hover { color: var(--text-bright); border-color: var(--border-strong); }
+    .rpc-switch.active { background: var(--input-bg); color: var(--text-bright); border-color: var(--border-bright); }
+
+    .discord-card {
+      background: #111214;
+      border: 1px solid #26272B;
+      border-radius: 12px;
+      padding: 18px;
+      color: #DBDEE1;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    .dc-head {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #B5BAC1;
+      margin-bottom: 12px;
+    }
+
+    .dc-body { display: flex; gap: 14px; align-items: center; }
+
+    .dc-art { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+    .dc-art img.dc-large { width: 72px; height: 72px; border-radius: 10px; display: block; background: #1E1F22; object-fit: cover; }
+    .dc-art img.dc-small {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #111214;
+      background: #09090B;
+    }
+
+    .dc-info { min-width: 0; flex: 1; }
+    .dc-name { font-size: 14.5px; font-weight: 700; color: #FFFFFF; }
+    .dc-line { font-size: 12.5px; color: #DBDEE1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dc-time { font-size: 12px; color: #4ADE80; font-family: var(--mono); margin-top: 2px; }
+
+    .dc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .dc-btn {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #2B2D31;
+      border: 1px solid #35373C;
+      color: #F2F3F5;
+      transition: background 0.15s ease;
+    }
+    .dc-btn:hover { background: #383A40; }
+
+    .dc-note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* Full 15-Theme Gallery */
+    .theme-group-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin: 24px 0 12px;
+    }
+
+    .theme-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tg-card {
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+
+    .tg-card:hover { border-color: var(--border-bright); transform: translateY(-1px); background: var(--active-line); }
+    .tg-card.active { border-color: var(--text-bright); }
+
+    .tg-preview {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .tg-swatches { display: flex; gap: 4px; margin-top: 6px; }
+    .tg-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.12); }
+    .tg-name { font-size: 12.5px; font-weight: 560; color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tg-kind { font-size: 10.5px; font-family: var(--mono); color: var(--text-dim); }
+
+    /* Comparison Table */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+      background: var(--editor-bg);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--chrome-bg);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+    }
+    td.col-feature { color: var(--text-bright); font-weight: 540; }
+    td.col-onyx { color: var(--text-bright); }
+    td.col-vs { color: var(--text-dim); }
+
+    /* Shortcuts Grid */
+    .shortcuts-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+
+    .sc-row span { color: var(--text); }
+
+    kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-bright);
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    /* Changelog Timeline */
+    .changelog-list {
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
+
+    .cl-item {
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .cl-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-bright);
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+
+    .cl-date { font-size: 12px; color: var(--text-dim); font-family: var(--mono); }
+    .cl-title { font-size: 15px; font-weight: 600; color: var(--text-bright); margin-bottom: 6px; }
+    .cl-body { font-size: 13.5px; color: var(--text-dim); line-height: 1.6; }
+
+    /* FAQ Accordion */
+    .faq-list { display: flex; flex-direction: column; gap: 8px; }
+
+    details.faq-item {
+      background: var(--editor-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    details.faq-item[open] { border-color: var(--border-strong); }
+
+    details.faq-item summary {
+      padding: 16px 20px;
+      font-size: 14px;
+      font-weight: 560;
+      color: var(--text-bright);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after { content: "−"; color: var(--text-bright); }
+
+    .faq-ans {
+      padding: 0 20px 18px;
+      font-size: 13.5px;
+      color: var(--text-dim);
+      line-height: 1.65;
+    }
+
+    /* Status Grid */
+    .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
     .status-item {
       background: var(--editor-bg);
@@ -766,66 +973,59 @@
       color: var(--text-dim);
     }
 
-    .status-dot {
-      flex-shrink: 0;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-top: 7px;
-      background: var(--warning);
-    }
-
+    .status-dot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; background: var(--warning); }
     .status-dot.ok { background: var(--added); }
     .status-item strong { color: var(--text-bright); font-weight: 600; }
 
+    /* Final CTA */
+    .cta-box {
+      margin-top: 84px;
+      background:
+        radial-gradient(500px 200px at 50% 0%, rgba(255, 255, 255, 0.055), transparent 70%),
+        var(--editor-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 52px 24px;
+      text-align: center;
+    }
+
+    .cta-box h2 { font-size: clamp(24px, 3.2vw, 32px); letter-spacing: -0.03em; color: var(--text-bright); margin-bottom: 10px; }
+    .cta-box p { color: var(--text-dim); font-size: 14.5px; max-width: 500px; margin: 0 auto 24px; }
+
     /* Footer */
     footer {
-      margin-top: 88px;
+      margin-top: 72px;
       border-top: 1px solid var(--border);
       padding: 32px 0 44px;
       font-size: 13px;
       color: var(--text-dim);
     }
 
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--text);
-    }
-
-    .footer-brand img {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); }
+    .footer-brand img { width: 18px; height: 18px; border-radius: 4px; }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
     .footer-links a:hover { color: var(--text-bright); }
 
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
+      .rpc-grid { grid-template-columns: 1fr; }
+      .theme-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stats-bar .stat-cell:nth-child(3) { border-right: none; }
+      .stats-bar .stat-cell:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 780px) {
       .ide-body { grid-template-columns: 40px 1fr; height: 320px; }
-      .ide-sidebar, .ide-menus, .ide-cmd { display: none; }
+      .ide-sidebar, .ide-menus, .ide-cmd, .ide-minimap { display: none; }
       .ide-titlebar { grid-template-columns: auto 1fr; }
       .bento { grid-template-columns: 1fr; }
       .card.span-2 { grid-column: span 1; }
+      .shortcuts-grid, .status-grid { grid-template-columns: 1fr; }
+      .cl-item { grid-template-columns: 1fr; gap: 10px; }
       .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .stat-cell:nth-child(2) { border-right: none; }
-      .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
-      .status-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+      .theme-gallery { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -841,9 +1041,13 @@
       </a>
       <nav class="nav-links">
         <a href="#preview" data-i18n="nav_preview">Preview</a>
-        <a href="#features" data-i18n="nav_features">Features</a>
-        <a href="#status" data-i18n="nav_status">Status</a>
-        <a href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener" data-i18n="nav_releases">Releases</a>
+        <a href="#features" data-i18n="nav_features">Recursos</a>
+        <a href="#discord" data-i18n="nav_discord">Discord RPC</a>
+        <a href="#themes" data-i18n="nav_themes">Temas</a>
+        <a href="#compare" data-i18n="nav_compare">Comparativo</a>
+        <a href="#shortcuts" data-i18n="nav_shortcuts">Atalhos</a>
+        <a href="#changelog" data-i18n="nav_changelog">Changelog</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
       <div class="nav-actions">
         <button class="lang-btn" id="langToggle" type="button">EN</button>
@@ -853,18 +1057,19 @@
   </header>
 
   <main>
+    <!-- Hero -->
     <section class="hero">
       <div class="container">
         <a class="release-pill" href="https://github.com/EduBarthy2013/OnyxCode/releases/latest" target="_blank" rel="noopener">
           <span class="dot"></span>
-          <span id="versionBadge">OnyxCode • Windows x64</span>
+          <span id="versionBadge">OnyxCode v0.1.11 • Windows x64</span>
         </a>
 
         <img class="hero-logo" src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="OnyxCode" />
 
         <h1 data-i18n="hero_title">Velocidade nativa.<br/>Zero peso do Electron.</h1>
         <p class="hero-sub" data-i18n="hero_sub">
-          Editor de código desktop feito 100% em Rust com o tema Onyx Black, extensões do VS Code, terminal ConPTY 2D e Discord Rich Presence traduzido.
+          Editor de código desktop construído 100% em Rust com o tema Onyx Black, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido.
         </p>
 
         <div class="hero-cta">
@@ -879,22 +1084,50 @@
         </div>
         <div class="release-meta" id="releaseMeta"></div>
 
-        <!-- Interactive OnyxCode Preview -->
+        <div class="trust-row">
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <em style="font-style:normal" data-i18n="trust_1">100% Rust nativo</em>
+          </span>
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <em style="font-style:normal" data-i18n="trust_2">Zero Electron / Chromium</em>
+          </span>
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <em style="font-style:normal" data-i18n="trust_3">Executável portátil</em>
+          </span>
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <em style="font-style:normal" data-i18n="trust_4">Auto-updater integrado</em>
+          </span>
+        </div>
+
+        <!-- Interactive Workbench Preview -->
         <div class="preview-wrap" id="preview">
           <div class="ide-window" id="ideWindow">
+            <div class="ide-palette" id="idePalette">
+              <input class="ide-palette-input" id="idePaletteInput" type="text" placeholder="Type a command or switch file / theme..." />
+              <div class="ide-palette-item" data-cmd="theme"><span>View: Cycle Color Theme</span><kbd>Click</kbd></div>
+              <div class="ide-palette-item" data-cmd="file:main.rs"><span>Open main.rs</span><kbd>Rust</kbd></div>
+              <div class="ide-palette-item" data-cmd="file:discord_rpc.rs"><span>Open discord_rpc.rs</span><kbd>Rust</kbd></div>
+              <div class="ide-palette-item" data-cmd="file:settings.json"><span>Open settings.json</span><kbd>JSON</kbd></div>
+              <div class="ide-palette-item" data-cmd="file:README.md"><span>Open README.md</span><kbd>MD</kbd></div>
+            </div>
+
             <div class="ide-titlebar">
               <div class="ide-title-left">
                 <img src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="" />
                 <div class="ide-menus">
-                  <span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Terminal</span><span>Help</span>
+                  <span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span>
                 </div>
               </div>
-              <div class="ide-cmd">
+              <button class="ide-cmd" id="ideCmdBtn" type="button">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <span>OnyxCode</span>
-              </div>
+                <span>OnyxCode — Ctrl+Shift+P</span>
+              </button>
               <div class="ide-title-right">
-                <button class="ide-theme-btn" id="ideThemeCycle" type="button" title="Switch theme">
+                <button class="ide-theme-btn" id="ideThemeCycle" type="button">
                   <span class="ide-theme-dot"></span>
                   <span id="ideThemeName">Onyx Black</span>
                 </button>
@@ -926,6 +1159,9 @@
                 <div class="ide-tree-item indent" data-file="discord_rpc.rs">
                   <span class="file-tag" style="color:#E06C50">RS</span><span>discord_rpc.rs</span>
                 </div>
+                <div class="ide-tree-item indent" data-file="settings.json">
+                  <span class="file-tag" style="color:#E5C07B">{}</span><span>settings.json</span>
+                </div>
                 <div class="ide-tree-item indent" data-file="README.md">
                   <span class="file-tag" style="color:#519ABA">M↓</span><span>README.md</span>
                 </div>
@@ -939,12 +1175,18 @@
                   <div class="ide-tab" data-file="discord_rpc.rs">
                     <span class="file-tag" style="color:#E06C50">RS</span><span>discord_rpc.rs</span><span class="x">×</span>
                   </div>
+                  <div class="ide-tab" data-file="settings.json">
+                    <span class="file-tag" style="color:#E5C07B">{}</span><span>settings.json</span><span class="x">×</span>
+                  </div>
                   <div class="ide-tab" data-file="README.md">
                     <span class="file-tag" style="color:#519ABA">M↓</span><span>README.md</span><span class="x">×</span>
                   </div>
                 </div>
+                <div class="ide-breadcrumb" id="ideBreadcrumb">OnyxCode › src › main.rs</div>
                 <div class="ide-code" id="ideCode"></div>
               </div>
+
+              <div class="ide-minimap" id="ideMinimap" aria-hidden="true"></div>
             </div>
 
             <div class="ide-status">
@@ -954,7 +1196,7 @@
                 <span>ExtHost: 1 JS</span>
               </div>
               <div class="ide-status-group">
-                <span id="ideCursor">Ln 7, Col 24</span>
+                <span id="ideCursor">Ln 6, Col 38</span>
                 <span>UTF-8</span>
                 <span id="ideLangLabel">Rust</span>
                 <span id="ideStatusVer">v0.1.11</span>
@@ -965,11 +1207,11 @@
           <div class="theme-strip" id="themeStrip"></div>
         </div>
 
-        <!-- Clean monochrome stats bar -->
+        <!-- Stats strip -->
         <div class="stats-bar">
           <div class="stat-cell">
             <div class="stat-val">~80 MB</div>
-            <div class="stat-lbl" data-i18n="stat_ram">RAM no boot (sem Electron)</div>
+            <div class="stat-lbl" data-i18n="stat_ram">RAM no boot</div>
           </div>
           <div class="stat-cell">
             <div class="stat-val">15</div>
@@ -980,19 +1222,24 @@
             <div class="stat-lbl" data-i18n="stat_icons">Ícones no Discord</div>
           </div>
           <div class="stat-cell">
+            <div class="stat-val">34+</div>
+            <div class="stat-lbl" data-i18n="stat_vars">Variáveis vscord</div>
+          </div>
+          <div class="stat-cell">
             <div class="stat-val">6</div>
-            <div class="stat-lbl" data-i18n="stat_langs">Idiomas da interface</div>
+            <div class="stat-lbl" data-i18n="stat_langs">Idiomas</div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Bento Features -->
     <section class="block" id="features">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" data-i18n="feat_kicker">Arquitetura</div>
+          <div class="section-kicker" data-i18n="feat_kicker">Arquitetura &amp; Recursos</div>
           <h2 data-i18n="feat_title">Feito para velocidade e clareza.</h2>
-          <p data-i18n="feat_sub">Tudo o que você usa no dia a dia em um único executável nativo para Windows.</p>
+          <p data-i18n="feat_sub">Tudo o que você usa todos os dias em um único executável nativo para Windows.</p>
         </div>
 
         <div class="bento">
@@ -1000,9 +1247,9 @@
             <div class="card-icon">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
-            <h3 data-i18n="f1_title">100% Rust Nativo</h3>
+            <h3 data-i18n="f1_title">Arquitetura 100% Rust Nativa</h3>
             <p data-i18n="f1_desc">
-              Construído com eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, pré-visualização de fontes sob demanda e ~80 MB de RAM no boot — sem Chromium embutido.
+              Baseado em eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, pré-visualização de fontes sob demanda e ~80 MB de RAM parado — sem Chromium embutido.
             </p>
             <div class="pill-row">
               <span class="pill">eframe / egui</span>
@@ -1010,16 +1257,17 @@
               <span class="pill">syntect</span>
               <span class="pill">tokio</span>
               <span class="pill">portable-pty</span>
+              <span class="pill">wry / WebView2</span>
             </div>
           </article>
 
           <article class="card">
             <div class="card-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             </div>
-            <h3 data-i18n="f2_title">Tema Onyx Black &amp; 15 Paletas</h3>
+            <h3 data-i18n="f2_title">Editor Multi-Cursor &amp; Rope</h3>
             <p data-i18n="f2_desc">
-              Padrão preto obsidiana com contornos limpos e troca instantânea entre paletas Onyx e temas clássicos do VS Code.
+              Alt+Click, Ctrl+D, seleção em coluna (Alt+Shift+Click), snippets nativos com tabstops, code folding, minimapa, overview ruler e highlight TextMate.
             </p>
           </article>
 
@@ -1027,36 +1275,19 @@
             <div class="card-icon">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             </div>
-            <h3 data-i18n="f3_title">Extensões VS Code &amp; WebView2</h3>
+            <h3 data-i18n="f3_title">Extensões VS Code (win32-x64)</h3>
             <p data-i18n="f3_desc">
-              Download automático por plataforma (win32-x64), Extension Host Node.js isolado, encerramento limpo e painéis WebView2 que respeitam menus.
+              Busca no VS Marketplace e OpenVSX priorizando binários win32-x64, Extension Host Node.js isolado com saída limpa e WebView2 que respeita os menus do app.
             </p>
-          </article>
-
-          <article class="card span-2">
-            <div class="card-icon">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <h3 data-i18n="f4_title">Discord Rich Presence Traduzido</h3>
-            <p data-i18n="f4_desc">
-              Conecta direto via Discord IPC sem precisar de bot ligado. Acompanha o idioma do app, exibe 218 ícones do vscord com a logo do OnyxCode no canto, 34+ variáveis de template e botões Ver Site e Baixar OnyxCode.
-            </p>
-            <div class="pill-row">
-              <span class="pill">{file_name}</span>
-              <span class="pill">{git_branch}</span>
-              <span class="pill">{workspace}</span>
-              <span class="pill">{problems_count}</span>
-              <span class="pill">{line_count}</span>
-            </div>
           </article>
 
           <article class="card">
             <div class="card-icon">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </div>
-            <h3 data-i18n="f5_title">Terminal ConPTY 2D</h3>
+            <h3 data-i18n="f5_title">Terminal ConPTY 2D Integrado</h3>
             <p data-i18n="f5_desc">
-              Grade 2D real com sequências de cursor do Windows ConPTY, repintura rápida e atalhos padrão do PowerShell e CMD.
+              Grade 2D com suporte a sequências de cursor ConPTY do Windows (CUP/CUU/CUD/ECH/DCH), split horizontal, múltiplas abas e Remote-SSH.
             </p>
           </article>
 
@@ -1064,10 +1295,27 @@
             <div class="card-icon">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
             </div>
-            <h3 data-i18n="f6_title">Git &amp; GitHub Integrados</h3>
+            <h3 data-i18n="f6_title">Git, GitHub &amp; Diff Lado a Lado</h3>
             <p data-i18n="f6_desc">
-              Login por Device Code, navegador de repositórios, diff lado a lado e logout automático ao expirar o token (HTTP 401).
+              Stage/unstage, commit, timeline por arquivo, detecção de conflitos, login GitHub por Device Code e logout automático ao expirar o token (HTTP 401).
             </p>
+          </article>
+
+          <article class="card span-2">
+            <div class="card-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <h3 data-i18n="f8_title">LSP, DAP &amp; Tasks Runner</h3>
+            <p data-i18n="f8_desc">
+              Cliente LSP JSON-RPC/stdio (completion, hover, definition, formatting, rename, diagnostics e semantic tokens), depurador DAP e Tasks Runner automático para cargo/npm.
+            </p>
+            <div class="pill-row">
+              <span class="pill">LSP JSON-RPC</span>
+              <span class="pill">DAP Debugger</span>
+              <span class="pill">tasks.json</span>
+              <span class="pill">Semantic Tokens</span>
+              <span class="pill">Regex Search</span>
+            </div>
           </article>
 
           <article class="card">
@@ -1076,13 +1324,240 @@
             </div>
             <h3 data-i18n="f7_title">6 Idiomas &amp; Onboarding</h3>
             <p data-i18n="f7_desc">
-              Assistente de primeira execução para escolher tema, fonte, atalhos e conta em PT-BR, PT-PT, EN, ES, FR e DE.
+              Assistente inicial guiado para tema, fonte, atalhos e conta em Português (BR/PT), Inglês, Espanhol, Francês e Alemão.
             </p>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- Discord Rich Presence Showcase -->
+    <section class="block" id="discord">
+      <div class="container">
+        <div class="rpc-grid">
+          <div>
+            <div class="section-head" style="margin-bottom:20px">
+              <div class="section-kicker" data-i18n="dc_kicker">Discord Rich Presence</div>
+              <h2 data-i18n="dc_title">Completo, traduzido e sem precisar de bot.</h2>
+              <p data-i18n="dc_sub">
+                Conecta automaticamente via Discord IPC local. Acompanha o idioma ativo do app, exibe 218 ícones do vscord com o badge do OnyxCode no canto e envia botões localizados para o site e download.
+              </p>
+            </div>
+            <div class="pill-row" style="margin-top:0">
+              <span class="pill">{file_name}</span>
+              <span class="pill">{file_size}</span>
+              <span class="pill">{git_branch}</span>
+              <span class="pill">{git_repo}</span>
+              <span class="pill">{workspace}</span>
+              <span class="pill">{problems_count}</span>
+              <span class="pill">{line_count}</span>
+              <span class="pill">{current_line}</span>
+              <span class="pill">{Lang}</span>
+            </div>
+          </div>
+
+          <div class="rpc-panel">
+            <div class="rpc-switches">
+              <button class="rpc-switch active" data-rpc="rust" type="button">main.rs</button>
+              <button class="rpc-switch" data-rpc="md" type="button">README.md</button>
+              <button class="rpc-switch" data-rpc="json" type="button">package.json</button>
+              <button class="rpc-switch" data-rpc="idle" type="button">Idle</button>
+            </div>
+
+            <div class="discord-card">
+              <div class="dc-head" data-i18n="dc_playing">Jogando</div>
+              <div class="dc-body">
+                <div class="dc-art">
+                  <img class="dc-large" id="dcLargeImg" src="https://raw.githubusercontent.com/LeonardSSH/vscord/main/assets/icons/rust.png" alt="" />
+                  <img class="dc-small" id="dcSmallImg" src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="" />
+                </div>
+                <div class="dc-info">
+                  <div class="dc-name">Onyx Code</div>
+                  <div class="dc-line" id="dcDetails">Editando main.rs</div>
+                  <div class="dc-line" id="dcState">Workspace: OnyxCode • branch main</div>
+                  <div class="dc-time" id="dcTimer">00:42</div>
+                </div>
+              </div>
+              <div class="dc-btns">
+                <a class="dc-btn" href="#preview" id="dcBtnSite">Ver Site</a>
+                <a class="dc-btn" href="https://github.com/EduBarthy2013/OnyxCode/releases/latest" target="_blank" rel="noopener" id="dcBtnDl">Baixar OnyxCode</a>
+              </div>
+            </div>
+            <p class="dc-note" data-i18n="dc_note">
+              Nota: o cliente desktop do Discord oculta os botões clicáveis no seu próprio cartão "Atividade atual" — eles aparecem normalmente para outras pessoas que abrem seu perfil.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 15 Themes Gallery -->
+    <section class="block" id="themes">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="th_kicker">15 Paletas Integradas</div>
+          <h2 data-i18n="th_title">Onyx por padrão. Liberdade total.</h2>
+          <p data-i18n="th_sub">Clique em qualquer tema abaixo para testá-lo ao vivo no preview do editor no topo da página.</p>
+        </div>
+
+        <div class="theme-group-title" data-i18n="th_group_onyx">Originais Onyx (7)</div>
+        <div class="theme-gallery" id="galleryOnyx"></div>
+
+        <div class="theme-group-title" data-i18n="th_group_classic">Clássicos do VS Code (8)</div>
+        <div class="theme-gallery" id="galleryClassic"></div>
+      </div>
+    </section>
+
+    <!-- Honest Comparison Table -->
+    <section class="block" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="cmp_kicker">Comparativo Realista</div>
+          <h2 data-i18n="cmp_title">OnyxCode vs VS Code.</h2>
+          <p data-i18n="cmp_sub">Diferenças práticas e honestas entre o editor nativo em Rust e o VS Code tradicional.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="cmp_col_feat">Critério</th>
+                <th>OnyxCode</th>
+                <th>VS Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r1_f">Base / Runtime</td>
+                <td class="col-onyx" data-i18n="cmp_r1_o">Rust nativo (eframe/egui)</td>
+                <td class="col-vs">Electron / Chromium</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r2_f">RAM no boot (sem extensões pesadas)</td>
+                <td class="col-onyx">~80–91 MB</td>
+                <td class="col-vs">~350–600+ MB</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r3_f">Tema padrão</td>
+                <td class="col-onyx">Onyx Black (15 paletas)</td>
+                <td class="col-vs">Dark Modern</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r4_f">Discord Rich Presence</td>
+                <td class="col-onyx" data-i18n="cmp_r4_o">Nativo, traduzido, 218 ícones</td>
+                <td class="col-vs" data-i18n="cmp_r4_v">Via extensão de terceiros</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r5_f">Extensões do Marketplace</td>
+                <td class="col-onyx" data-i18n="cmp_r5_o">Parcial (win32-x64 + WebView2)</td>
+                <td class="col-vs" data-i18n="cmp_r5_v">Compatibilidade total</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r6_f">Plataformas atuais</td>
+                <td class="col-onyx">Windows 10/11 (x64)</td>
+                <td class="col-vs">Windows, macOS, Linux</td>
+              </tr>
+              <tr>
+                <td class="col-feature" data-i18n="cmp_r7_f">Assinatura digital EV</td>
+                <td class="col-onyx" data-i18n="cmp_r7_o">Ainda não (aviso SmartScreen)</td>
+                <td class="col-vs" data-i18n="cmp_r7_v">Sim (Microsoft)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keyboard Shortcuts -->
+    <section class="block" id="shortcuts">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="sc_kicker">Produtividade</div>
+          <h2 data-i18n="sc_title">Atalhos familiares desde o primeiro segundo.</h2>
+          <p data-i18n="sc_sub">Você pode personalizar qualquer atalho diretamente na aba Keyboard Shortcuts.</p>
+        </div>
+
+        <div class="shortcuts-grid">
+          <div class="sc-row"><span data-i18n="sc_1">Paleta de comandos</span><kbd>Ctrl+Shift+P</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_2">Abrir arquivo rápido</span><kbd>Ctrl+P</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_3">Buscar em todos os arquivos</span><kbd>Ctrl+Shift+F</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_4">Adicionar próxima ocorrência</span><kbd>Ctrl+D</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_5">Multi-cursor manual</span><kbd>Alt+Click</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_6">Seleção em coluna</span><kbd>Alt+Shift+Click</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_7">Configurações</span><kbd>Ctrl+,</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_8">Alternar terminal integrado</span><kbd>Ctrl+`</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_9">Renomear arquivo / símbolo</span><kbd>F2</kbd></div>
+          <div class="sc-row"><span data-i18n="sc_10">Salvar arquivo</span><kbd>Ctrl+S</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Changelog -->
+    <section class="block" id="changelog">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="cl_kicker">Histórico</div>
+          <h2 data-i18n="cl_title">Últimas atualizações.</h2>
+          <p data-i18n="cl_sub">Carregado automaticamente direto do GitHub Releases.</p>
+        </div>
+
+        <div class="changelog-list" id="changelogList">
+          <div class="cl-item">
+            <div><span class="cl-tag">v0.1.11</span><div class="cl-date">Windows x64</div></div>
+            <div>
+              <div class="cl-title">Kilo Code (win32-x64), Discord Rich Presence completo e ~80 MB RAM</div>
+              <div class="cl-body">Priorização automática de pacotes win32-x64, fix de ctx.extension.packageJSON, saída limpa do node.exe, WebView2 oculto ao abrir menus, 218 ícones vscord, 34+ variáveis de template, botões localizados e fontes sob demanda.</div>
+            </div>
+          </div>
+          <div class="cl-item">
+            <div><span class="cl-tag">v0.1.10</span><div class="cl-date">Windows x64</div></div>
+            <div>
+              <div class="cl-title">Discord RPC, modais Onyx e WebView2 na sidebar</div>
+              <div class="cl-body">Integração inicial do Discord Rich Presence, suporte a WebviewViewProvider na barra lateral e melhorias nos modais de configuração, perfil e GitHub.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">FAQ</div>
+          <h2 data-i18n="faq_title">Perguntas frequentes.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="q1">Por que o Windows SmartScreen mostra um aviso ao abrir?</summary>
+            <div class="faq-ans" data-i18n="a1">Porque o executável ainda não possui um certificado EV de assinatura digital pago. É normal em projetos independentes para Windows; você pode clicar em "Mais informações → Executar assim mesmo".</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q2">Preciso deixar algum bot ligado para o Discord Rich Presence funcionar?</summary>
+            <div class="faq-ans" data-i18n="a2">Não. O OnyxCode conecta diretamente no pipe IPC local do aplicativo desktop do Discord. Basta estar com o Discord aberto e a opção ativada em Configurações → Discord.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q3">Por que não vejo os botões "Ver Site" e "Baixar OnyxCode" no meu próprio Discord?</summary>
+            <div class="faq-ans" data-i18n="a3">Essa é uma regra do próprio aplicativo desktop do Discord: ele oculta os botões clicáveis no seu cartão "Atividade atual". Outros usuários que abrirem o seu perfil veem e podem clicar nos botões normalmente.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q4">O login com o Google está funcionando?</summary>
+            <div class="faq-ans" data-i18n="a4">Não no momento — ele fica intencionalmente desativado com aviso na aba Perfil enquanto o OAuth está em modo Testing no Google Cloud. O login com o GitHub (Device Code) funciona normalmente.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q5">Roda todas as extensões do VS Code (incluindo Kilo Code)?</summary>
+            <div class="faq-ans" data-i18n="a5">Extensões de tema, snippets, linguagens e agentes como o Kilo Code (com binário win32-x64 e WebView2) já contam com suporte. Extensões proprietárias da Microsoft (como Pylance ou Remote-SSH oficial) ou que usam APIs internas muito específicas ainda podem encontrar limitações.</div>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q6">O código-fonte é aberto?</summary>
+            <div class="faq-ans" data-i18n="a6">Não. O repositório no GitHub hospeda apenas as releases oficiais compiladas para Windows, o README, assets públicos e este site.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Status -->
     <section class="block" id="status">
       <div class="container">
         <div class="section-head">
@@ -1094,7 +1569,7 @@
         <div class="status-grid">
           <div class="status-item">
             <span class="status-dot ok"></span>
-            <span data-i18n="n1"><strong>Windows x64 primeiro:</strong> Releases oficiais disponíveis para Windows 10/11 (x64). Portes Linux/macOS ficam para depois.</span>
+            <span data-i18n="n1"><strong>Windows x64 pronto:</strong> Releases oficiais disponíveis para Windows 10/11 (x64). Portes Linux/macOS ficam para depois.</span>
           </div>
           <div class="status-item">
             <span class="status-dot"></span>
@@ -1111,6 +1586,21 @@
         </div>
       </div>
     </section>
+
+    <!-- Final CTA -->
+    <div class="container">
+      <div class="cta-box">
+        <h2 data-i18n="cta_end_title">Pronto para testar um editor realmente leve?</h2>
+        <p data-i18n="cta_end_sub">Baixe o executável portátil para Windows x64, abra seu projeto e veja a diferença no consumo de RAM.</p>
+        <div class="hero-cta" style="margin-bottom:0">
+          <a class="btn-primary" id="footerDownload" href="https://github.com/EduBarthy2013/OnyxCode/releases/latest" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="cta_download">Baixar para Windows</span>
+          </a>
+          <a class="btn-secondary" href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener" data-i18n="cta_all_releases">Todas as versões</a>
+        </div>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -1121,92 +1611,39 @@
       </div>
       <div class="footer-links">
         <a href="https://github.com/EduBarthy2013/OnyxCode" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener" data-i18n="nav_releases">Releases</a>
+        <a href="https://github.com/EduBarthy2013/OnyxCode/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/EduBarthy2013/OnyxCode/issues" target="_blank" rel="noopener">Issues</a>
       </div>
     </div>
   </footer>
 
   <script>
-    const THEMES = [
-      {
-        name: "Onyx Black",
-        swatch: "#E4E4E7",
-        vars: {
-          "--p-chrome": "#09090B", "--p-editor": "#0D0D10", "--p-active": "#141419",
-          "--p-input": "#16161A", "--p-hover": "#18181D", "--p-border": "#1E1E24",
-          "--p-text": "#D4D4D8", "--p-bright": "#FFFFFF", "--p-dim": "#7A7A86",
-          "--p-accent": "#E4E4E7", "--p-kw": "#7CA6F7", "--p-type": "#4EC9B0",
-          "--p-str": "#CE9178", "--p-cmt": "#5A606B", "--p-num": "#B5CEA8",
-          "--p-fn": "#DCDCAA", "--p-mac": "#C586C0"
-        }
-      },
-      {
-        name: "Onyx Obsidian Violet",
-        swatch: "#A855F7",
-        vars: {
-          "--p-chrome": "#07060B", "--p-editor": "#0B0A10", "--p-active": "#13101C",
-          "--p-input": "#151220", "--p-hover": "#1B1729", "--p-border": "#221C33",
-          "--p-text": "#DDD6FE", "--p-bright": "#FAF5FF", "--p-dim": "#8B7FAA",
-          "--p-accent": "#A855F7", "--p-kw": "#C084FC", "--p-type": "#5EEAD4",
-          "--p-str": "#FDBA74", "--p-cmt": "#6B5F8A", "--p-num": "#F9A8D4",
-          "--p-fn": "#93C5FD", "--p-mac": "#E879F9"
-        }
-      },
-      {
-        name: "Onyx Crimson Ember",
-        swatch: "#EF4444",
-        vars: {
-          "--p-chrome": "#090607", "--p-editor": "#0D090A", "--p-active": "#170F11",
-          "--p-input": "#1C1315", "--p-hover": "#24171A", "--p-border": "#2B1B1E",
-          "--p-text": "#E7DCDE", "--p-bright": "#FFF5F6", "--p-dim": "#9A7E83",
-          "--p-accent": "#EF4444", "--p-kw": "#FB7185", "--p-type": "#FDBA74",
-          "--p-str": "#FCD34D", "--p-cmt": "#785D62", "--p-num": "#F97316",
-          "--p-fn": "#FDE68A", "--p-mac": "#F43F5E"
-        }
-      },
-      {
-        name: "Onyx Cyber Jade",
-        swatch: "#10B981",
-        vars: {
-          "--p-chrome": "#050A0A", "--p-editor": "#070E0E", "--p-active": "#0D1717",
-          "--p-input": "#101F1F", "--p-hover": "#142626", "--p-border": "#182B2B",
-          "--p-text": "#D1EAE5", "--p-bright": "#ECFDF5", "--p-dim": "#6E9B94",
-          "--p-accent": "#10B981", "--p-kw": "#34D399", "--p-type": "#22D3EE",
-          "--p-str": "#BEF264", "--p-cmt": "#4D726D", "--p-num": "#67E8F9",
-          "--p-fn": "#A7F3D0", "--p-mac": "#2DD4BF"
-        }
-      },
-      {
-        name: "Onyx Gold Noir",
-        swatch: "#EAB308",
-        vars: {
-          "--p-chrome": "#070706", "--p-editor": "#0A0A09", "--p-active": "#14130F",
-          "--p-input": "#1A1813", "--p-hover": "#211E17", "--p-border": "#28251D",
-          "--p-text": "#E6E0D2", "--p-bright": "#FEF9E7", "--p-dim": "#918873",
-          "--p-accent": "#EAB308", "--p-kw": "#EAB308", "--p-type": "#FDBA74",
-          "--p-str": "#D9F99D", "--p-cmt": "#6F6756", "--p-num": "#FB923C",
-          "--p-fn": "#FEF08A", "--p-mac": "#F59E0B"
-        }
-      },
-      {
-        name: "Onyx Frost Daylight",
-        swatch: "#2563EB",
-        vars: {
-          "--p-chrome": "#E9EEF6", "--p-editor": "#F4F6FA", "--p-active": "#E8EEF7",
-          "--p-input": "#FFFFFF", "--p-hover": "#DCE4F1", "--p-border": "#CBD5E1",
-          "--p-text": "#1E293B", "--p-bright": "#0F172A", "--p-dim": "#64748B",
-          "--p-accent": "#2563EB", "--p-kw": "#1D4ED8", "--p-type": "#0F766E",
-          "--p-str": "#B45309", "--p-cmt": "#64748B", "--p-num": "#7C3AED",
-          "--p-fn": "#0369A1", "--p-mac": "#BE185D"
-        }
-      }
+    const ALL_THEMES = [
+      // 7 Onyx Originals
+      { name: "Onyx Black", group: "onyx", kind: "Dark • Default", vars: { "--p-chrome": "#09090B", "--p-editor": "#0D0D10", "--p-active": "#141419", "--p-input": "#16161A", "--p-hover": "#18181D", "--p-border": "#1E1E24", "--p-text": "#D4D4D8", "--p-bright": "#FFFFFF", "--p-dim": "#7A7A86", "--p-accent": "#E4E4E7", "--p-kw": "#7CA6F7", "--p-type": "#4EC9B0", "--p-str": "#CE9178", "--p-cmt": "#5A606B", "--p-num": "#B5CEA8", "--p-fn": "#DCDCAA", "--p-mac": "#C586C0" } },
+      { name: "Onyx Obsidian Violet", group: "onyx", kind: "Dark", vars: { "--p-chrome": "#07060B", "--p-editor": "#0B0A10", "--p-active": "#13101C", "--p-input": "#151220", "--p-hover": "#1B1729", "--p-border": "#221C33", "--p-text": "#DDD6FE", "--p-bright": "#FAF5FF", "--p-dim": "#8B7FAA", "--p-accent": "#A855F7", "--p-kw": "#C084FC", "--p-type": "#5EEAD4", "--p-str": "#FDBA74", "--p-cmt": "#6B5F8A", "--p-num": "#F9A8D4", "--p-fn": "#93C5FD", "--p-mac": "#E879F9" } },
+      { name: "Onyx Crimson Ember", group: "onyx", kind: "Dark", vars: { "--p-chrome": "#090607", "--p-editor": "#0D090A", "--p-active": "#170F11", "--p-input": "#1C1315", "--p-hover": "#24171A", "--p-border": "#2B1B1E", "--p-text": "#E7DCDE", "--p-bright": "#FFF5F6", "--p-dim": "#9A7E83", "--p-accent": "#EF4444", "--p-kw": "#FB7185", "--p-type": "#FDBA74", "--p-str": "#FCD34D", "--p-cmt": "#785D62", "--p-num": "#F97316", "--p-fn": "#FDE68A", "--p-mac": "#F43F5E" } },
+      { name: "Onyx Cyber Jade", group: "onyx", kind: "Dark", vars: { "--p-chrome": "#050A0A", "--p-editor": "#070E0E", "--p-active": "#0D1717", "--p-input": "#101F1F", "--p-hover": "#142626", "--p-border": "#182B2B", "--p-text": "#D1EAE5", "--p-bright": "#ECFDF5", "--p-dim": "#6E9B94", "--p-accent": "#10B981", "--p-kw": "#34D399", "--p-type": "#22D3EE", "--p-str": "#BEF264", "--p-cmt": "#4D726D", "--p-num": "#67E8F9", "--p-fn": "#A7F3D0", "--p-mac": "#2DD4BF" } },
+      { name: "Onyx Gold Noir", group: "onyx", kind: "Dark", vars: { "--p-chrome": "#070706", "--p-editor": "#0A0A09", "--p-active": "#14130F", "--p-input": "#1A1813", "--p-hover": "#211E17", "--p-border": "#28251D", "--p-text": "#E6E0D2", "--p-bright": "#FEF9E7", "--p-dim": "#918873", "--p-accent": "#EAB308", "--p-kw": "#EAB308", "--p-type": "#FDBA74", "--p-str": "#D9F99D", "--p-cmt": "#6F6756", "--p-num": "#FB923C", "--p-fn": "#FEF08A", "--p-mac": "#F59E0B" } },
+      { name: "Onyx Monochrome", group: "onyx", kind: "Dark", vars: { "--p-chrome": "#111112", "--p-editor": "#161618", "--p-active": "#1F1F22", "--p-input": "#242427", "--p-hover": "#232326", "--p-border": "#262629", "--p-text": "#D4D4D8", "--p-bright": "#FFFFFF", "--p-dim": "#71717A", "--p-accent": "#E4E4E7", "--p-kw": "#F4F4F5", "--p-type": "#A1A1AA", "--p-str": "#D4D4D8", "--p-cmt": "#63636E", "--p-num": "#E4E4E7", "--p-fn": "#FAFAFA", "--p-mac": "#B4B4BC" } },
+      { name: "Onyx Frost Daylight", group: "onyx", kind: "Light", vars: { "--p-chrome": "#E9EEF6", "--p-editor": "#F4F6FA", "--p-active": "#E8EEF7", "--p-input": "#FFFFFF", "--p-hover": "#DCE4F1", "--p-border": "#CBD5E1", "--p-text": "#1E293B", "--p-bright": "#0F172A", "--p-dim": "#64748B", "--p-accent": "#2563EB", "--p-kw": "#1D4ED8", "--p-type": "#0F766E", "--p-str": "#B45309", "--p-cmt": "#64748B", "--p-num": "#7C3AED", "--p-fn": "#0369A1", "--p-mac": "#BE185D" } },
+      // 8 Classic Themes
+      { name: "Dark Modern", group: "classic", kind: "Dark", vars: { "--p-chrome": "#181818", "--p-editor": "#1F1F1F", "--p-active": "#282828", "--p-input": "#313131", "--p-hover": "#2A2D2E", "--p-border": "#2B2B2B", "--p-text": "#CCCCCC", "--p-bright": "#FFFFFF", "--p-dim": "#9D9D9D", "--p-accent": "#0078D4", "--p-kw": "#569CD6", "--p-type": "#4EC9B0", "--p-str": "#CE9178", "--p-cmt": "#6A9955", "--p-num": "#B5CEA8", "--p-fn": "#DCDCAA", "--p-mac": "#C586C0" } },
+      { name: "GitHub Dark", group: "classic", kind: "Dark", vars: { "--p-chrome": "#010409", "--p-editor": "#0D1117", "--p-active": "#161B22", "--p-input": "#161B22", "--p-hover": "#1F242C", "--p-border": "#30363D", "--p-text": "#E6EDF3", "--p-bright": "#FFFFFF", "--p-dim": "#8B949E", "--p-accent": "#2F81F7", "--p-kw": "#FF7B72", "--p-type": "#FFA657", "--p-str": "#A5D6FF", "--p-cmt": "#8B949E", "--p-num": "#79C0FF", "--p-fn": "#D2A8FF", "--p-mac": "#FF7B72" } },
+      { name: "One Dark Pro", group: "classic", kind: "Dark", vars: { "--p-chrome": "#21252B", "--p-editor": "#282C34", "--p-active": "#2C313C", "--p-input": "#1D1F23", "--p-hover": "#2C313A", "--p-border": "#181A1F", "--p-text": "#ABB2BF", "--p-bright": "#FFFFFF", "--p-dim": "#636D83", "--p-accent": "#528BFF", "--p-kw": "#C678DD", "--p-type": "#E5C07B", "--p-str": "#98C379", "--p-cmt": "#5C6370", "--p-num": "#D19A66", "--p-fn": "#61AFEF", "--p-mac": "#C678DD" } },
+      { name: "Dracula", group: "classic", kind: "Dark", vars: { "--p-chrome": "#21222C", "--p-editor": "#282A36", "--p-active": "#313442", "--p-input": "#1E1F29", "--p-hover": "#343746", "--p-border": "#191A21", "--p-text": "#F8F8F2", "--p-bright": "#FFFFFF", "--p-dim": "#6272A4", "--p-accent": "#BD93F9", "--p-kw": "#FF79C6", "--p-type": "#8BE9FD", "--p-str": "#F1FA8C", "--p-cmt": "#6272A4", "--p-num": "#BD93F9", "--p-fn": "#50FA7B", "--p-mac": "#FF79C6" } },
+      { name: "Tokyo Night", group: "classic", kind: "Dark", vars: { "--p-chrome": "#16161E", "--p-editor": "#1A1B26", "--p-active": "#1F2335", "--p-input": "#16161E", "--p-hover": "#292E42", "--p-border": "#101014", "--p-text": "#C0CAF5", "--p-bright": "#FFFFFF", "--p-dim": "#565F89", "--p-accent": "#7AA2F7", "--p-kw": "#BB9AF7", "--p-type": "#2AC3DE", "--p-str": "#9ECE6A", "--p-cmt": "#565F89", "--p-num": "#FF9E64", "--p-fn": "#7AA2F7", "--p-mac": "#F7768E" } },
+      { name: "Nord", group: "classic", kind: "Dark", vars: { "--p-chrome": "#242933", "--p-editor": "#2E3440", "--p-active": "#353B49", "--p-input": "#242933", "--p-hover": "#3B4252", "--p-border": "#1F242D", "--p-text": "#D8DEE9", "--p-bright": "#ECEFF4", "--p-dim": "#7B88A1", "--p-accent": "#88C0D0", "--p-kw": "#81A1C1", "--p-type": "#8FBCBB", "--p-str": "#A3BE8C", "--p-cmt": "#616E88", "--p-num": "#B48EAD", "--p-fn": "#88C0D0", "--p-mac": "#EBCB8B" } },
+      { name: "Catppuccin Mocha", group: "classic", kind: "Dark", vars: { "--p-chrome": "#181825", "--p-editor": "#1E1E2E", "--p-active": "#262638", "--p-input": "#11111B", "--p-hover": "#313244", "--p-border": "#11111B", "--p-text": "#CDD6F4", "--p-bright": "#FFFFFF", "--p-dim": "#7F849C", "--p-accent": "#CBA6F7", "--p-kw": "#CBA6F7", "--p-type": "#F9E2AF", "--p-str": "#A6E3A1", "--p-cmt": "#6C7086", "--p-num": "#FAB387", "--p-fn": "#89B4FA", "--p-mac": "#F5C2E7" } },
+      { name: "Light Modern", group: "classic", kind: "Light", vars: { "--p-chrome": "#F3F3F3", "--p-editor": "#FFFFFF", "--p-active": "#F2F2F2", "--p-input": "#FFFFFF", "--p-hover": "#E8E8E8", "--p-border": "#E5E5E5", "--p-text": "#1F1F1F", "--p-bright": "#000000", "--p-dim": "#616161", "--p-accent": "#005FB8", "--p-kw": "#0000FF", "--p-type": "#267F99", "--p-str": "#A31515", "--p-cmt": "#008000", "--p-num": "#098658", "--p-fn": "#795E26", "--p-mac": "#AF00DB" } }
     ];
 
     const FILES = {
       "main.rs": {
         lang: "Rust",
-        cursor: "Ln 7, Col 24",
+        crumb: "OnyxCode › crates › onyx-ui › src › main.rs",
+        cursor: "Ln 6, Col 38",
+        hl: 5,
         lines: [
           `<span class="tok-cmt">// OnyxCode — Native Rust desktop editor (no Electron)</span>`,
           `<span class="tok-kw">use</span> onyx_core::{<span class="tok-type">Settings</span>, <span class="tok-type">ThemePalette</span>};`,
@@ -1225,16 +1662,17 @@
           `        <span class="tok-type">Ok</span>(<span class="tok-type">Box</span>::<span class="tok-fn">new</span>(<span class="tok-type">OnyxApp</span>::<span class="tok-fn">new</span>(cc, theme, settings)))`,
           `    }))`,
           `}`
-        ],
-        hl: 6
+        ]
       },
       "discord_rpc.rs": {
         lang: "Rust",
+        crumb: "OnyxCode › crates › onyx-ui › src › discord_rpc.rs",
         cursor: "Ln 8, Col 38",
+        hl: 7,
         lines: [
           `<span class="tok-cmt">// Direct Discord IPC — no bot required</span>`,
           `<span class="tok-kw">pub const</span> <span class="tok-type">ONYX_LOGO_URL</span>: &amp;<span class="tok-type">str</span> =`,
-          `    <span class="tok-str">"https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"</span>;`,
+          `    <span class="tok-str">"https://raw.githubusercontent.com/.../onyx_logo.png"</span>;`,
           ``,
           `<span class="tok-kw">pub fn</span> <span class="tok-fn">build_buttons</span>(lang: <span class="tok-type">UiLang</span>) -&gt; <span class="tok-type">Vec</span>&lt;<span class="tok-type">Value</span>&gt; {`,
           `    <span class="tok-kw">let</span> site = <span class="tok-kw">match</span> lang {`,
@@ -1246,12 +1684,32 @@
           `        <span class="tok-mac">json!</span>({ <span class="tok-str">"label"</span>: <span class="tok-str">"Download OnyxCode"</span>, <span class="tok-str">"url"</span>: <span class="tok-str">".../releases/latest"</span> }),`,
           `    ]`,
           `}`
-        ],
-        hl: 7
+        ]
+      },
+      "settings.json": {
+        lang: "JSON",
+        crumb: "AppData › Roaming › OnyxCode › settings.json",
+        cursor: "Ln 4, Col 22",
+        hl: 3,
+        lines: [
+          `{`,
+          `  <span class="tok-type">"theme"</span>: <span class="tok-str">"Onyx Black"</span>,`,
+          `  <span class="tok-type">"language"</span>: <span class="tok-str">"pt-BR"</span>,`,
+          `  <span class="tok-type">"font_family"</span>: <span class="tok-str">"Cascadia Code"</span>,`,
+          `  <span class="tok-type">"font_size"</span>: <span class="tok-num">14</span>,`,
+          `  <span class="tok-type">"tab_size"</span>: <span class="tok-num">4</span>,`,
+          `  <span class="tok-type">"minimap"</span>: <span class="tok-kw">true</span>,`,
+          `  <span class="tok-type">"discord_rpc_enabled"</span>: <span class="tok-kw">true</span>,`,
+          `  <span class="tok-type">"discord_details_format"</span>: <span class="tok-str">"Editando {file_name}"</span>,`,
+          `  <span class="tok-type">"discord_state_format"</span>: <span class="tok-str">"Workspace: {workspace} • {git_branch}"</span>`,
+          `}`
+        ]
       },
       "README.md": {
         lang: "Markdown",
+        crumb: "OnyxCode › README.md",
         cursor: "Ln 3, Col 1",
+        hl: 2,
         lines: [
           `<span class="tok-kw"># OnyxCode</span>`,
           ``,
@@ -1263,106 +1721,166 @@
           `- VS Code extensions (<span class="tok-str">win32-x64</span>) + WebView2 sidebar`,
           `- ConPTY 2D integrated terminal`,
           `- Localized Discord Rich Presence (<span class="tok-num">218</span> icons + <span class="tok-num">34+</span> templates)`
-        ],
-        hl: 2
+        ]
+      }
+    };
+
+    const RPC_PRESETS = {
+      rust: {
+        img: "https://raw.githubusercontent.com/LeonardSSH/vscord/main/assets/icons/rust.png",
+        small: "https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png",
+        pt: ["Editando main.rs", "Workspace: OnyxCode • branch main"],
+        en: ["Editing main.rs", "Workspace: OnyxCode • branch main"]
+      },
+      md: {
+        img: "https://raw.githubusercontent.com/LeonardSSH/vscord/main/assets/icons/markdown.png",
+        small: "https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png",
+        pt: ["Editando README.md", "Ln 3, Col 1 • 10 linhas"],
+        en: ["Editing README.md", "Ln 3, Col 1 • 10 lines"]
+      },
+      json: {
+        img: "https://raw.githubusercontent.com/LeonardSSH/vscord/main/assets/icons/json.png",
+        small: "https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png",
+        pt: ["Editando package.json", "Workspace: extension • 0 problemas"],
+        en: ["Editing package.json", "Workspace: extension • 0 problems"]
+      },
+      idle: {
+        img: "https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png",
+        small: "https://raw.githubusercontent.com/LeonardSSH/vscord/main/assets/icons/idle.png",
+        pt: ["Ocioso no OnyxCode", "Nenhum workspace aberto"],
+        en: ["Idling in OnyxCode", "No workspace open"]
       }
     };
 
     const I18N = {
       pt: {
-        nav_preview: "Preview",
-        nav_features: "Recursos",
-        nav_status: "Status",
-        nav_releases: "Releases",
-        nav_download: "Baixar",
+        nav_preview: "Preview", nav_features: "Recursos", nav_discord: "Discord RPC",
+        nav_themes: "Temas", nav_compare: "Comparativo", nav_shortcuts: "Atalhos",
+        nav_changelog: "Changelog", nav_faq: "FAQ", nav_download: "Baixar",
         hero_title: "Velocidade nativa.<br/>Zero peso do Electron.",
-        hero_sub: "Editor de código desktop feito 100% em Rust com o tema Onyx Black, extensões do VS Code, terminal ConPTY 2D e Discord Rich Presence traduzido.",
-        cta_download: "Baixar para Windows",
-        cta_github: "Ver no GitHub",
-        stat_ram: "RAM no boot (sem Electron)",
-        stat_themes: "Temas integrados",
-        stat_icons: "Ícones no Discord",
-        stat_langs: "Idiomas da interface",
-        feat_kicker: "Arquitetura",
-        feat_title: "Feito para velocidade e clareza.",
-        feat_sub: "Tudo o que você usa no dia a dia em um único executável nativo para Windows.",
-        f1_title: "100% Rust Nativo",
-        f1_desc: "Construído com eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, pré-visualização de fontes sob demanda e ~80 MB de RAM no boot — sem Chromium embutido.",
-        f2_title: "Tema Onyx Black & 15 Paletas",
-        f2_desc: "Padrão preto obsidiana com contornos limpos e troca instantânea entre paletas Onyx e temas clássicos do VS Code.",
-        f3_title: "Extensões VS Code & WebView2",
-        f3_desc: "Download automático por plataforma (win32-x64), Extension Host Node.js isolado, encerramento limpo e painéis WebView2 que respeitam menus.",
-        f4_title: "Discord Rich Presence Traduzido",
-        f4_desc: "Conecta direto via Discord IPC sem precisar de bot ligado. Acompanha o idioma do app, exibe 218 ícones do vscord com a logo do OnyxCode no canto, 34+ variáveis de template e botões Ver Site e Baixar OnyxCode.",
-        f5_title: "Terminal ConPTY 2D",
-        f5_desc: "Grade 2D real com sequências de cursor do Windows ConPTY, repintura rápida e atalhos padrão do PowerShell e CMD.",
-        f6_title: "Git & GitHub Integrados",
-        f6_desc: "Login por Device Code, navegador de repositórios, diff lado a lado e logout automático ao expirar o token (HTTP 401).",
-        f7_title: "6 Idiomas & Onboarding",
-        f7_desc: "Assistente de primeira execução para escolher tema, fonte, atalhos e conta em PT-BR, PT-PT, EN, ES, FR e DE.",
-        status_kicker: "Transparência",
-        status_title: "Status atual das builds.",
-        status_sub: "Sem promessas exageradas: o que já funciona hoje e o que ainda está em evolução.",
-        n1: "<strong>Windows x64 primeiro:</strong> Releases oficiais disponíveis para Windows 10/11 (x64). Portes Linux/macOS ficam para depois.",
+        hero_sub: "Editor de código desktop construído 100% em Rust com o tema Onyx Black, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido.",
+        cta_download: "Baixar para Windows", cta_github: "Ver no GitHub", cta_all_releases: "Todas as versões",
+        trust_1: "100% Rust nativo", trust_2: "Zero Electron / Chromium", trust_3: "Executável portátil", trust_4: "Auto-updater integrado",
+        stat_ram: "RAM no boot", stat_themes: "Temas integrados", stat_icons: "Ícones no Discord", stat_vars: "Variáveis vscord", stat_langs: "Idiomas",
+        feat_kicker: "Arquitetura & Recursos", feat_title: "Feito para velocidade e clareza.", feat_sub: "Tudo o que você usa todos os dias em um único executável nativo para Windows.",
+        f1_title: "Arquitetura 100% Rust Nativa", f1_desc: "Baseado em eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, pré-visualização de fontes sob demanda e ~80 MB de RAM parado — sem Chromium embutido.",
+        f2_title: "Editor Multi-Cursor & Rope", f2_desc: "Alt+Click, Ctrl+D, seleção em coluna (Alt+Shift+Click), snippets nativos com tabstops, code folding, minimapa, overview ruler e highlight TextMate.",
+        f3_title: "Extensões VS Code (win32-x64)", f3_desc: "Busca no VS Marketplace e OpenVSX priorizando binários win32-x64, Extension Host Node.js isolado com saída limpa e WebView2 que respeita os menus do app.",
+        f5_title: "Terminal ConPTY 2D Integrado", f5_desc: "Grade 2D com suporte a sequências de cursor ConPTY do Windows (CUP/CUU/CUD/ECH/DCH), split horizontal, múltiplas abas e Remote-SSH.",
+        f6_title: "Git, GitHub & Diff Lado a Lado", f6_desc: "Stage/unstage, commit, timeline por arquivo, detecção de conflitos, login GitHub por Device Code e logout automático ao expirar o token (HTTP 401).",
+        f7_title: "6 Idiomas & Onboarding", f7_desc: "Assistente inicial guiado para tema, fonte, atalhos e conta em Português (BR/PT), Inglês, Espanhol, Francês e Alemão.",
+        f8_title: "LSP, DAP & Tasks Runner", f8_desc: "Cliente LSP JSON-RPC/stdio (completion, hover, definition, formatting, rename, diagnostics e semantic tokens), depurador DAP e Tasks Runner automático para cargo/npm.",
+        dc_kicker: "Discord Rich Presence", dc_title: "Completo, traduzido e sem precisar de bot.",
+        dc_sub: "Conecta automaticamente via Discord IPC local. Acompanha o idioma ativo do app, exibe 218 ícones do vscord com o badge do OnyxCode no canto e envia botões localizados para o site e download.",
+        dc_playing: "Jogando", dc_note: "Nota: o cliente desktop do Discord oculta os botões clicáveis no seu próprio cartão \"Atividade atual\" — eles aparecem normalmente para outras pessoas que abrem seu perfil.",
+        th_kicker: "15 Paletas Integradas", th_title: "Onyx por padrão. Liberdade total.", th_sub: "Clique em qualquer tema abaixo para testá-lo ao vivo no preview do editor no topo da página.",
+        th_group_onyx: "Originais Onyx (7)", th_group_classic: "Clássicos do VS Code (8)",
+        cmp_kicker: "Comparativo Realista", cmp_title: "OnyxCode vs VS Code.", cmp_sub: "Diferenças práticas e honestas entre o editor nativo em Rust e o VS Code tradicional.",
+        cmp_col_feat: "Critério", cmp_r1_f: "Base / Runtime", cmp_r1_o: "Rust nativo (eframe/egui)",
+        cmp_r2_f: "RAM no boot (sem extensões pesadas)", cmp_r3_f: "Tema padrão",
+        cmp_r4_f: "Discord Rich Presence", cmp_r4_o: "Nativo, traduzido, 218 ícones", cmp_r4_v: "Via extensão de terceiros",
+        cmp_r5_f: "Extensões do Marketplace", cmp_r5_o: "Parcial (win32-x64 + WebView2)", cmp_r5_v: "Compatibilidade total",
+        cmp_r6_f: "Plataformas atuais", cmp_r7_f: "Assinatura digital EV", cmp_r7_o: "Ainda não (aviso SmartScreen)", cmp_r7_v: "Sim (Microsoft)",
+        sc_kicker: "Produtividade", sc_title: "Atalhos familiares desde o primeiro segundo.", sc_sub: "Você pode personalizar qualquer atalho diretamente na aba Keyboard Shortcuts.",
+        sc_1: "Paleta de comandos", sc_2: "Abrir arquivo rápido", sc_3: "Buscar em todos os arquivos", sc_4: "Adicionar próxima ocorrência",
+        sc_5: "Multi-cursor manual", sc_6: "Seleção em coluna", sc_7: "Configurações", sc_8: "Alternar terminal integrado",
+        sc_9: "Renomear arquivo / símbolo", sc_10: "Salvar arquivo",
+        cl_kicker: "Histórico", cl_title: "Últimas atualizações.", cl_sub: "Carregado automaticamente direto do GitHub Releases.",
+        faq_title: "Perguntas frequentes.",
+        q1: "Por que o Windows SmartScreen mostra um aviso ao abrir?",
+        a1: "Porque o executável ainda não possui um certificado EV de assinatura digital pago. É normal em projetos independentes para Windows; você pode clicar em \"Mais informações → Executar assim mesmo\".",
+        q2: "Preciso deixar algum bot ligado para o Discord Rich Presence funcionar?",
+        a2: "Não. O OnyxCode conecta diretamente no pipe IPC local do aplicativo desktop do Discord. Basta estar com o Discord aberto e a opção ativada em Configurações → Discord.",
+        q3: "Por que não vejo os botões \"Ver Site\" e \"Baixar OnyxCode\" no meu próprio Discord?",
+        a3: "Essa é uma regra do próprio aplicativo desktop do Discord: ele oculta os botões clicáveis no seu cartão \"Atividade atual\". Outros usuários que abrirem o seu perfil veem e podem clicar nos botões normalmente.",
+        q4: "O login com o Google está funcionando?",
+        a4: "Não no momento — ele fica intencionalmente desativado com aviso na aba Perfil enquanto o OAuth está em modo Testing no Google Cloud. O login com o GitHub (Device Code) funciona normalmente.",
+        q5: "Roda todas as extensões do VS Code (incluindo Kilo Code)?",
+        a5: "Extensões de tema, snippets, linguagens e agentes como o Kilo Code (com binário win32-x64 e WebView2) já contam com suporte. Extensões proprietárias da Microsoft (como Pylance ou Remote-SSH oficial) ou que usam APIs internas muito específicas ainda podem encontrar limitações.",
+        q6: "O código-fonte é aberto?",
+        a6: "Não. O repositório no GitHub hospeda apenas as releases oficiais compiladas para Windows, o README, assets públicos e este site.",
+        status_kicker: "Transparência", status_title: "Status atual das builds.", status_sub: "Sem promessas exageradas: o que já funciona hoje e o que ainda está em evolução.",
+        n1: "<strong>Windows x64 pronto:</strong> Releases oficiais disponíveis para Windows 10/11 (x64). Portes Linux/macOS ficam para depois.",
         n2: "<strong>Aviso do SmartScreen:</strong> Executável ainda sem certificado EV pago, então o Windows pode exibir aviso de editor desconhecido.",
         n3: "<strong>Paridade de extensões:</strong> Extensões proprietárias da Microsoft ou muito específicas ainda podem chamar APIs internas não implementadas.",
         n4: "<strong>Login Google pausado:</strong> Desativado enquanto o OAuth segue em modo Testing no Google Cloud. GitHub funciona normalmente.",
+        cta_end_title: "Pronto para testar um editor realmente leve?",
+        cta_end_sub: "Baixe o executável portátil para Windows x64, abra seu projeto e veja a diferença no consumo de RAM.",
         footer_copy: "OnyxCode — Feito em Rust. Releases oficiais no GitHub."
       },
       en: {
-        nav_preview: "Preview",
-        nav_features: "Features",
-        nav_status: "Status",
-        nav_releases: "Releases",
-        nav_download: "Download",
+        nav_preview: "Preview", nav_features: "Features", nav_discord: "Discord RPC",
+        nav_themes: "Themes", nav_compare: "Compare", nav_shortcuts: "Shortcuts",
+        nav_changelog: "Changelog", nav_faq: "FAQ", nav_download: "Download",
         hero_title: "Native speed.<br/>Zero Electron bloat.",
-        hero_sub: "A desktop code editor built 100% in Rust featuring the Onyx Black theme, VS Code extensions, a 2D ConPTY terminal, and localized Discord Rich Presence.",
-        cta_download: "Download for Windows",
-        cta_github: "View on GitHub",
-        stat_ram: "Boot RAM (no Electron)",
-        stat_themes: "Built-in themes",
-        stat_icons: "Discord file icons",
-        stat_langs: "Interface languages",
-        feat_kicker: "Architecture",
-        feat_title: "Built for speed and clarity.",
-        feat_sub: "Everything you use daily in a single native Windows executable.",
-        f1_title: "100% Native Rust",
-        f1_desc: "Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Instant startup, crisp HiDPI rendering, lazy-loaded font previews, and ~80 MB boot RAM — zero bundled Chromium.",
-        f2_title: "Onyx Black & 15 Themes",
-        f2_desc: "Obsidian black default with crisp 1px borders and instant switching across curated Onyx and classic VS Code palettes.",
-        f3_title: "VS Code Extensions & WebView2",
-        f3_desc: "Automatic win32-x64 VSIX downloads, isolated Node.js extension host, clean shutdown, and WebView2 panels that respect app menus.",
-        f4_title: "Localized Discord Rich Presence",
-        f4_desc: "Direct Discord IPC with no bot needed. Follows your app language, displays 218 vscord file icons with the OnyxCode corner badge, 34+ template variables, and View Website / Download buttons.",
-        f5_title: "2D ConPTY Terminal",
-        f5_desc: "True 2D grid supporting Windows ConPTY cursor sequences, fast repainting, and standard PowerShell / CMD shortcuts.",
-        f6_title: "Built-in Git & GitHub",
-        f6_desc: "Device Code sign-in, repository browser, side-by-side diff, and automatic logout when tokens expire (HTTP 401).",
-        f7_title: "6 Languages & Onboarding",
-        f7_desc: "Guided first-run wizard for theme, font, keybindings, and account setup across PT-BR, PT-PT, EN, ES, FR, and DE.",
-        status_kicker: "Transparency",
-        status_title: "Current build status.",
-        status_sub: "No hype: what works today and what is still evolving.",
-        n1: "<strong>Windows x64 first:</strong> Official releases currently target Windows 10/11 (x64). Linux/macOS ports come later.",
-        n2: "<strong>SmartScreen prompt:</strong> Binaries are not yet signed with a paid EV certificate, so Windows may show an unverified publisher notice.",
+        hero_sub: "A desktop code editor built 100% in Rust featuring the Onyx Black theme, 15 palettes, VS Code extensions (win32-x64), a 2D ConPTY terminal, and localized Discord Rich Presence.",
+        cta_download: "Download for Windows", cta_github: "View on GitHub", cta_all_releases: "All releases",
+        trust_1: "100% native Rust", trust_2: "Zero Electron / Chromium", trust_3: "Portable executable", trust_4: "Built-in auto-updater",
+        stat_ram: "Boot RAM", stat_themes: "Built-in themes", stat_icons: "Discord icons", stat_vars: "vscord variables", stat_langs: "Languages",
+        feat_kicker: "Architecture & Features", feat_title: "Built for speed and clarity.", feat_sub: "Everything you use daily in a single native Windows executable.",
+        f1_title: "100% Native Rust Architecture", f1_desc: "Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Instant startup, crisp HiDPI rendering, lazy-loaded font previews, and ~80 MB idle RAM — zero bundled Chromium.",
+        f2_title: "Multi-Cursor & Rope Editor", f2_desc: "Alt+Click, Ctrl+D, column selection (Alt+Shift+Click), native tabstop snippets, code folding, minimap, overview ruler, and TextMate highlighting.",
+        f3_title: "VS Code Extensions (win32-x64)", f3_desc: "Searches VS Marketplace and OpenVSX prioritizing win32-x64 builds, isolated Node.js extension host with clean exit, and WebView2 panels that respect menus.",
+        f5_title: "Integrated 2D ConPTY Terminal", f5_desc: "True 2D grid with Windows ConPTY cursor sequences (CUP/CUU/CUD/ECH/DCH), horizontal split, multiple tabs, and Remote-SSH.",
+        f6_title: "Git, GitHub & Side-by-Side Diff", f6_desc: "Stage/unstage, commit, per-file timeline, merge conflict detection, GitHub Device Code sign-in, and automatic logout on expired tokens (HTTP 401).",
+        f7_title: "6 Languages & Onboarding", f7_desc: "Guided first-run wizard for theme, font, keybindings, and account setup across Portuguese (BR/PT), English, Spanish, French, and German.",
+        f8_title: "LSP, DAP & Tasks Runner", f8_desc: "JSON-RPC/stdio LSP client (completion, hover, definition, formatting, rename, diagnostics, semantic tokens), DAP debugger, and automatic cargo/npm Tasks Runner.",
+        dc_kicker: "Discord Rich Presence", dc_title: "Rich, localized, and zero bot needed.",
+        dc_sub: "Connects directly via local Discord IPC. Follows your active app language, shows 218 vscord file icons with the OnyxCode corner badge, and sends localized website & download buttons.",
+        dc_playing: "Playing", dc_note: "Note: the Discord desktop client hides clickable buttons on your own \"Current Activity\" card — other users viewing your profile see and can click them normally.",
+        th_kicker: "15 Built-in Palettes", th_title: "Onyx by default. Total freedom.", th_sub: "Click any theme below to preview it live in the interactive editor at the top of the page.",
+        th_group_onyx: "Onyx Originals (7)", th_group_classic: "VS Code Classics (8)",
+        cmp_kicker: "Honest Comparison", cmp_title: "OnyxCode vs VS Code.", cmp_sub: "Practical, transparent differences between a native Rust editor and classic VS Code.",
+        cmp_col_feat: "Metric", cmp_r1_f: "Runtime", cmp_r1_o: "Native Rust (eframe/egui)",
+        cmp_r2_f: "Boot RAM (no heavy extensions)", cmp_r3_f: "Default theme",
+        cmp_r4_f: "Discord Rich Presence", cmp_r4_o: "Native, localized, 218 icons", cmp_r4_v: "Third-party extension",
+        cmp_r5_f: "Marketplace extensions", cmp_r5_o: "Partial (win32-x64 + WebView2)", cmp_r5_v: "Full compatibility",
+        cmp_r6_f: "Current platforms", cmp_r7_f: "EV code signing", cmp_r7_o: "Not yet (SmartScreen prompt)", cmp_r7_v: "Yes (Microsoft)",
+        sc_kicker: "Productivity", sc_title: "Familiar shortcuts from second one.", sc_sub: "Customize any keybinding directly in the Keyboard Shortcuts tab.",
+        sc_1: "Command Palette", sc_2: "Quick Open File", sc_3: "Search in all files", sc_4: "Add next occurrence",
+        sc_5: "Manual multi-cursor", sc_6: "Column selection", sc_7: "Settings", sc_8: "Toggle integrated terminal",
+        sc_9: "Rename file / symbol", sc_10: "Save file",
+        cl_kicker: "History", cl_title: "Latest updates.", cl_sub: "Loaded automatically from GitHub Releases.",
+        faq_title: "Frequently asked questions.",
+        q1: "Why does Windows SmartScreen show a warning?",
+        a1: "The executable isn't signed with a paid EV code-signing certificate yet. This is common for indie Windows apps — click \"More info → Run anyway\".",
+        q2: "Do I need a bot running for Discord Rich Presence?",
+        a2: "No. OnyxCode connects directly to the local Discord desktop IPC pipe. Just keep Discord open and enable it in Settings → Discord.",
+        q3: "Why don't I see the \"View Website\" and \"Download OnyxCode\" buttons on my own Discord?",
+        a3: "Discord's desktop client intentionally hides clickable buttons on your own activity preview card. Other users viewing your profile see them normally.",
+        q4: "Is Google Sign-In working?",
+        a4: "Not right now — it is intentionally disabled with a notice on the Profile tab while OAuth stays in Google Cloud Testing mode. GitHub sign-in (Device Code) works normally.",
+        q5: "Does it run every VS Code extension (including Kilo Code)?",
+        a5: "Themes, snippets, languages, and agents like Kilo Code (win32-x64 binary + WebView2) are supported. Proprietary Microsoft extensions (Pylance, official Remote-SSH) or niche internal APIs may still hit limitations.",
+        q6: "Is the source code open?",
+        a6: "No. The GitHub repository only hosts official compiled Windows releases, the README, public assets, and this website.",
+        status_kicker: "Transparency", status_title: "Current build status.", status_sub: "No hype: what works today and what is still evolving.",
+        n1: "<strong>Windows x64 ready:</strong> Official releases available for Windows 10/11 (x64). Linux/macOS ports come later.",
+        n2: "<strong>SmartScreen prompt:</strong> Binaries aren't signed with a paid EV certificate yet, so Windows may show an unverified publisher notice.",
         n3: "<strong>Extension parity:</strong> Proprietary Microsoft or highly specialized VS Code extensions may still hit unimplemented internal APIs.",
-        n4: "<strong>Google Sign-In paused:</strong> Temporarily disabled while OAuth remains in Google Cloud Testing mode. GitHub sign-in works normally.",
+        n4: "<strong>Google Sign-In paused:</strong> Disabled while OAuth remains in Google Cloud Testing mode. GitHub sign-in works normally.",
+        cta_end_title: "Ready to try a genuinely lightweight editor?",
+        cta_end_sub: "Download the portable Windows x64 executable, open your project, and see the RAM difference.",
         footer_copy: "OnyxCode — Built in Rust. Official releases on GitHub."
       }
     };
 
     let currentLang = (navigator.language || "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
     let themeIdx = 0;
+    let currentRpc = "rust";
     let cachedRelease = null;
 
     function applyTheme(idx) {
-      themeIdx = (idx + THEMES.length) % THEMES.length;
-      const t = THEMES[themeIdx];
+      themeIdx = (idx + ALL_THEMES.length) % ALL_THEMES.length;
+      const t = ALL_THEMES[themeIdx];
       const win = document.getElementById("ideWindow");
       Object.entries(t.vars).forEach(([k, v]) => win.style.setProperty(k, v));
       document.getElementById("ideThemeName").textContent = t.name;
-      document.querySelectorAll(".theme-chip").forEach((el, i) => {
-        el.classList.toggle("active", i === themeIdx);
+      document.querySelectorAll(".theme-chip").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.idx) === themeIdx);
+      });
+      document.querySelectorAll(".tg-card").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.idx) === themeIdx);
       });
     }
 
@@ -1372,12 +1890,34 @@
       document.querySelectorAll("[data-file]").forEach((el) => {
         el.classList.toggle("active", el.getAttribute("data-file") === name);
       });
-      const code = document.getElementById("ideCode");
-      code.innerHTML = f.lines
+      document.getElementById("ideCode").innerHTML = f.lines
         .map((html, i) => `<div class="code-line${i === f.hl ? " hl" : ""}"><span class="ln">${i + 1}</span><span>${html}</span></div>`)
         .join("");
       document.getElementById("ideCursor").textContent = f.cursor;
       document.getElementById("ideLangLabel").textContent = f.lang;
+      document.getElementById("ideBreadcrumb").textContent = f.crumb;
+      const mm = document.getElementById("ideMinimap");
+      const widths = [68, 52, 40, 20, 62, 76, 82, 58, 70, 64, 50, 38, 22, 84, 72, 30, 14];
+      mm.innerHTML = f.lines.map((_, i) => {
+        const cls = i % 5 === 0 ? "kw" : i % 4 === 1 ? "str" : i % 3 === 0 ? "ty" : "";
+        return `<div class="mm-line ${cls}" style="width:${widths[i % widths.length]}%"></div>`;
+      }).join("");
+    }
+
+    function renderRpc(key) {
+      currentRpc = key;
+      const p = RPC_PRESETS[key];
+      if (!p) return;
+      document.getElementById("dcLargeImg").src = p.img;
+      document.getElementById("dcSmallImg").src = p.small;
+      const pair = currentLang === "pt" ? p.pt : p.en;
+      document.getElementById("dcDetails").textContent = pair[0];
+      document.getElementById("dcState").textContent = pair[1];
+      document.getElementById("dcBtnSite").textContent = currentLang === "pt" ? "Ver Site" : "View Website";
+      document.getElementById("dcBtnDl").textContent = currentLang === "pt" ? "Baixar OnyxCode" : "Download OnyxCode";
+      document.querySelectorAll(".rpc-switch").forEach((el) => {
+        el.classList.toggle("active", el.dataset.rpc === key);
+      });
     }
 
     function applyLang(lang) {
@@ -1389,6 +1929,7 @@
         if (dict[key]) el.innerHTML = dict[key];
       });
       document.getElementById("langToggle").textContent = lang === "pt" ? "EN" : "PT-BR";
+      renderRpc(currentRpc);
       updateReleaseText();
     }
 
@@ -1409,44 +1950,132 @@
         document.getElementById("ideStatusVer").textContent = tag;
       }
       if (asset && asset.browser_download_url) {
-        document.getElementById("heroDownload").href = asset.browser_download_url;
-        document.getElementById("navDownload").href = asset.browser_download_url;
-        meta.textContent = currentLang === "pt"
-          ? `${asset.name}${sizeMb ? " • " + sizeMb : ""} • Windows 10/11 x64`
-          : `${asset.name}${sizeMb ? " • " + sizeMb : ""} • Windows 10/11 x64`;
+        ["heroDownload", "navDownload", "footerDownload"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.href = asset.browser_download_url;
+        });
+        meta.textContent = `${asset.name}${sizeMb ? " • " + sizeMb : ""} • Windows 10/11 x64`;
       }
     }
 
-    // Build theme chips
+    // Build quick theme chips (first 6 Onyx themes)
     const strip = document.getElementById("themeStrip");
-    THEMES.forEach((t, i) => {
+    ALL_THEMES.slice(0, 6).forEach((t, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "theme-chip" + (i === 0 ? " active" : "");
-      btn.innerHTML = `<span class="swatch" style="background:${t.swatch}"></span><span>${t.name}</span>`;
+      btn.dataset.idx = String(i);
+      btn.innerHTML = `<span class="swatch" style="background:${t.vars["--p-accent"]}"></span><span>${t.name}</span>`;
       btn.addEventListener("click", () => applyTheme(i));
       strip.appendChild(btn);
+    });
+
+    // Build full 15-theme gallery
+    const gOnyx = document.getElementById("galleryOnyx");
+    const gClassic = document.getElementById("galleryClassic");
+    ALL_THEMES.forEach((t, i) => {
+      const card = document.createElement("div");
+      card.className = "tg-card" + (i === 0 ? " active" : "");
+      card.dataset.idx = String(i);
+      card.innerHTML = `
+        <div class="tg-preview" style="background:${t.vars["--p-editor"]}">
+          <div style="background:${t.vars["--p-chrome"]};border-right:1px solid ${t.vars["--p-border"]}"></div>
+          <div style="padding:7px 8px;display:flex;flex-direction:column;gap:4px">
+            <div style="height:3px;width:62%;border-radius:2px;background:${t.vars["--p-kw"]}"></div>
+            <div style="height:3px;width:44%;border-radius:2px;background:${t.vars["--p-str"]}"></div>
+            <div style="height:3px;width:74%;border-radius:2px;background:${t.vars["--p-type"]}"></div>
+          </div>
+        </div>
+        <div class="tg-name">${t.name}</div>
+        <div class="tg-kind">${t.kind}</div>
+        <div class="tg-swatches">
+          <span class="tg-dot" style="background:${t.vars["--p-chrome"]}"></span>
+          <span class="tg-dot" style="background:${t.vars["--p-editor"]}"></span>
+          <span class="tg-dot" style="background:${t.vars["--p-accent"]}"></span>
+          <span class="tg-dot" style="background:${t.vars["--p-kw"]}"></span>
+          <span class="tg-dot" style="background:${t.vars["--p-type"]}"></span>
+        </div>`;
+      card.addEventListener("click", () => {
+        applyTheme(i);
+        document.getElementById("preview").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      (t.group === "onyx" ? gOnyx : gClassic).appendChild(card);
+    });
+
+    // Command palette inside IDE preview
+    const pal = document.getElementById("idePalette");
+    const palInput = document.getElementById("idePaletteInput");
+    document.getElementById("ideCmdBtn").addEventListener("click", () => {
+      pal.classList.toggle("open");
+      if (pal.classList.contains("open")) palInput.focus();
+    });
+    document.addEventListener("click", (e) => {
+      if (!pal.contains(e.target) && !document.getElementById("ideCmdBtn").contains(e.target)) {
+        pal.classList.remove("open");
+      }
+    });
+    pal.querySelectorAll("[data-cmd]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const cmd = el.dataset.cmd;
+        if (cmd === "theme") applyTheme(themeIdx + 1);
+        else if (cmd.startsWith("file:")) renderFile(cmd.slice(5));
+        pal.classList.remove("open");
+      });
     });
 
     document.getElementById("ideThemeCycle").addEventListener("click", () => applyTheme(themeIdx + 1));
     document.querySelectorAll("[data-file]").forEach((el) => {
       el.addEventListener("click", () => renderFile(el.getAttribute("data-file")));
     });
+    document.querySelectorAll(".rpc-switch").forEach((el) => {
+      el.addEventListener("click", () => renderRpc(el.dataset.rpc));
+    });
     document.getElementById("langToggle").addEventListener("click", () => {
       applyLang(currentLang === "pt" ? "en" : "pt");
     });
+
+    // Subtle live timer on Discord card
+    let secs = 42;
+    setInterval(() => {
+      secs += 1;
+      const m = String(Math.floor(secs / 60)).padStart(2, "0");
+      const s = String(secs % 60).padStart(2, "0");
+      const el = document.getElementById("dcTimer");
+      if (el) el.textContent = `${m}:${s}`;
+    }, 1000);
 
     applyTheme(0);
     renderFile("main.rs");
     applyLang(currentLang);
 
-    fetch("https://api.github.com/repos/EduBarthy2013/OnyxCode/releases/latest")
+    // Load latest releases for download link + changelog
+    fetch("https://api.github.com/repos/EduBarthy2013/OnyxCode/releases?per_page=4")
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && data.tag_name) {
-          cachedRelease = data;
-          updateReleaseText();
-        }
+      .then((list) => {
+        if (!Array.isArray(list) || !list.length) return;
+        cachedRelease = list[0];
+        updateReleaseText();
+        const cl = document.getElementById("changelogList");
+        cl.innerHTML = list.map((rel) => {
+          const d = rel.published_at ? new Date(rel.published_at).toLocaleDateString(currentLang === "pt" ? "pt-BR" : "en-US") : "Windows x64";
+          const cleanBody = (rel.body || "")
+            .replace(/^#+\s*/gm, "")
+            .replace(/\*\*/g, "")
+            .replace(/`/g, "")
+            .replace(/\r/g, "")
+            .split("\n")
+            .filter((l) => l.trim().length > 0 && !l.startsWith("Site oficial"))
+            .slice(0, 4)
+            .join(" • ");
+          return `
+            <a class="cl-item" href="${rel.html_url}" target="_blank" rel="noopener">
+              <div><span class="cl-tag">${rel.tag_name}</span><div class="cl-date">${d}</div></div>
+              <div>
+                <div class="cl-title">${rel.name || rel.tag_name}</div>
+                <div class="cl-body">${cleanBody || "Release Windows x64."}</div>
+              </div>
+            </a>`;
+        }).join("");
       })
       .catch(() => {});
   </script>
