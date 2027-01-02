@@ -84,7 +84,7 @@ jobs:
           new_tag = f'<script id="discord:component-embed" type="application/json">{compact}</script>'
           html = re.sub(
               r'<script id="discord:component-embed" type="application/json">.*?</script>',
-              new_tag,
+              lambda _: new_tag,
               html,
               count=1,
               flags=re.S,
