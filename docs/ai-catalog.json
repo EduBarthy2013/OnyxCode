@@ -1,0 +1,157 @@
+{
+  "models": [
+    {
+      "id": "cat-openrouter-deepseek-free",
+      "name": "DeepSeek V3 (Free)",
+      "author": "OpenRouter / DeepSeek",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "modelId": "deepseek/deepseek-chat-v3-0324:free",
+      "description": "Modelo forte para código com tier gratuito via OpenRouter.",
+      "tags": ["grátis", "código", "público"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-openrouter-qwen3-free",
+      "name": "Qwen3 Coder (Free)",
+      "author": "OpenRouter / Alibaba",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "modelId": "qwen/qwen3-coder:free",
+      "description": "Especializado em programação e chamadas de ferramenta, gratuito no OpenRouter.",
+      "tags": ["grátis", "código", "tools"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-ollama-qwen25-coder",
+      "name": "Qwen 2.5 Coder 7B (Local)",
+      "author": "Ollama / Local",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "modelId": "qwen2.5-coder:7b",
+      "description": "Roda 100% offline no seu PC via Ollama, zero custo e total privacidade.",
+      "tags": ["local", "offline", "grátis"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-ollama-deepseek-r1",
+      "name": "DeepSeek R1 8B (Local)",
+      "author": "Ollama / Local",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "modelId": "deepseek-r1:8b",
+      "description": "Modelo de raciocínio local via Ollama para debug e arquitetura.",
+      "tags": ["local", "raciocínio", "grátis"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-github-models-gpt4o-mini",
+      "name": "GitHub Models GPT-4o Mini",
+      "author": "GitHub Models",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "https://models.inference.ai.azure.com",
+      "modelId": "gpt-4o-mini",
+      "description": "Conecte usando seu próprio Login do GitHub sem precisar criar chave separada.",
+      "tags": ["github", "grátis", "login"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-deepseek-harness",
+      "name": "DeepSeek Chat (API)",
+      "author": "DeepSeek",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "modelId": "deepseek-chat",
+      "description": "API oficial DeepSeek compatível com OpenAI e autonomia prolongada.",
+      "tags": ["deepseek", "código", "oficial"],
+      "freeOrPublic": false,
+      "official": true
+    },
+    {
+      "id": "cat-groq-llama33",
+      "name": "Llama 3.3 70B Versatile",
+      "author": "Groq / Meta",
+      "providerKind": "openAiCompatible",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "modelId": "llama-3.3-70b-versatile",
+      "description": "Inferência ultra-rápida com tier gratuito diário no Groq.",
+      "tags": ["rápido", "grátis", "público"],
+      "freeOrPublic": true,
+      "official": true
+    },
+    {
+      "id": "cat-gemini-25-flash",
+      "name": "Gemini 2.5 Flash",
+      "author": "Google",
+      "providerKind": "gemini",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "modelId": "gemini-2.5-flash",
+      "description": "Rápido, econômico e excelente para autonomia prolongada com tools.",
+      "tags": ["rápido", "tools", "oficial"],
+      "freeOrPublic": false,
+      "official": true
+    },
+    {
+      "id": "cat-claude-sonnet-4",
+      "name": "Claude Sonnet 4",
+      "author": "Anthropic",
+      "providerKind": "anthropic",
+      "baseUrl": "https://api.anthropic.com",
+      "modelId": "claude-sonnet-4-20250514",
+      "description": "Referência em engenharia de software e autonomia prolongada.",
+      "tags": ["código", "autonomia", "oficial"],
+      "freeOrPublic": false,
+      "official": true
+    }
+  ],
+  "repos": [
+    {
+      "id": "repo-mcp-servers",
+      "name": "Model Context Protocol Servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "author": "Anthropic / MCP",
+      "description": "Coleção oficial de servidores MCP / conectores de referência.",
+      "isSkill": false,
+      "isPlugin": false,
+      "isConnectorMcp": true,
+      "official": true,
+      "installed": false,
+      "tags": ["mcp", "conector", "oficial"]
+    },
+    {
+      "id": "repo-onyx-official",
+      "name": "OnyxCode Official Repo",
+      "repoUrl": "https://github.com/EduBarthy2013/OnyxCode",
+      "author": "EduBarthy2013",
+      "description": "Repositório oficial do OnyxCode — catálogo público, releases e docs.",
+      "isSkill": true,
+      "isPlugin": true,
+      "isConnectorMcp": false,
+      "official": true,
+      "installed": false,
+      "tags": ["oficial", "skill", "plugin"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-onyxcode",
+      "name": "OnyxCode",
+      "author": "EduBarthy2013",
+      "tagline": "Editor de código nativo em Rust — ultra-leve e rápido.",
+      "description": "Feito em Rust (eframe/egui) com zero Electron: ~95 MB RAM ocioso, terminal ConPTY, 15 temas, extensões VS Code sob demanda, Discord Rich Presence e agente Onyx AI nativo com autonomia prolongada.",
+      "imageUrl": "https://edubarthy2013.github.io/OnyxCode/og-banner.png",
+      "tags": ["rust", "editor", "desktop", "ia"],
+      "repoUrl": "https://github.com/EduBarthy2013/OnyxCode",
+      "websiteUrl": "https://edubarthy2013.github.io/OnyxCode/",
+      "supportUrl": "https://github.com/EduBarthy2013/OnyxCode",
+      "official": true,
+      "supportsCount": 1,
+      "supportedByMe": false
+    }
+  ]
+}
