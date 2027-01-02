@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OnyxCode — Native Rust Code Editor</title>
-  <meta name="description" content="Editor de código feito 100% em Rust com tema Onyx Black, ~80 MB de RAM no boot, 15 paletas, extensões VS Code (win32-x64), ConPTY 2D e Discord Rich Presence traduzido." />
+  <meta name="description" content="Editor de código 100% Rust nativo (~84 MB RAM, 0,13% CPU) com Onyx AI (~5 MB), Onyx Hub (Modelos, Loja Skills/MCP e Projetos), 15 temas, extensões VS Code sob demanda e Discord Rich Presence traduzido." />
   <meta name="theme-color" content="#E4E4E7" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OnyxCode" />
   <meta property="og:title" content="OnyxCode — Velocidade nativa. Zero Electron." />
-  <meta property="og:description" content="Editor de código feito 100% em Rust com tema Onyx Black, ~80 MB RAM, 15 temas, extensões VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence com 218 ícones." />
+  <meta property="og:description" content="Editor desktop 100% Rust nativo (~84 MB RAM, 0,13% CPU), Onyx AI (~5 MB), Onyx Hub, Settings estilo Linear, extensões VS Code sob demanda e Discord Rich Presence." />
   <meta property="og:url" content="https://edubarthy2013.github.io/OnyxCode/" />
   <meta property="og:image" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
   <meta property="og:image:secure_url" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
@@ -19,10 +19,10 @@
   <meta property="og:image:alt" content="OnyxCode — Native Rust Code Editor preview" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OnyxCode — Velocidade nativa. Zero Electron." />
-  <meta name="twitter:description" content="Editor de código 100% Rust nativo (~80 MB RAM), 15 temas, extensões VS Code, ConPTY 2D e Discord Rich Presence traduzido." />
+  <meta name="twitter:description" content="Editor 100% Rust nativo (~84 MB RAM, 0,13% CPU), Onyx AI (~5 MB), Onyx Hub, 15 temas e Discord Rich Presence traduzido." />
   <meta name="twitter:image" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
   <link rel="discord:component-embed" type="application/json" href="https://edubarthy2013.github.io/OnyxCode/discord-embed.json" />
-  <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":15000807,"components":[{"type":9,"components":[{"type":10,"content":"# [OnyxCode](https://edubarthy2013.github.io/OnyxCode/)\nEditor de código desktop **100% Rust nativo** (~80 MB RAM), tema **Onyx Black**, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido."}],"accessory":{"type":11,"media":{"url":"https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"}}},{"type":12,"items":[{"media":{"url":"https://edubarthy2013.github.io/OnyxCode/og-banner.png"}}]},{"type":14},{"type":1,"components":[{"type":2,"style":5,"label":"Baixar v0.1.12","url":"https://github.com/EduBarthy2013/OnyxCode/releases/latest"},{"type":2,"style":5,"label":"Ver Site","url":"https://edubarthy2013.github.io/OnyxCode/"},{"type":2,"style":5,"label":"GitHub","url":"https://github.com/EduBarthy2013/OnyxCode"},{"type":2,"style":5,"label":"Todas as versões","url":"https://github.com/EduBarthy2013/OnyxCode/releases"}]}]}}</script>
+  <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":15000807,"components":[{"type":9,"components":[{"type":10,"content":"# [OnyxCode](https://edubarthy2013.github.io/OnyxCode/)\nEditor desktop **100% Rust nativo** (~84 MB RAM, 0,13% CPU), **Onyx AI nativo (~5 MB)**, **Onyx Hub** (Modelos, Loja Skills/MCP e Projetos), 15 temas, extensões VS Code sob demanda e Discord Rich Presence traduzido."}],"accessory":{"type":11,"media":{"url":"https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"}}},{"type":12,"items":[{"media":{"url":"https://edubarthy2013.github.io/OnyxCode/og-banner.png"}}]},{"type":14},{"type":1,"components":[{"type":2,"style":5,"label":"Baixar v0.1.12","url":"https://github.com/EduBarthy2013/OnyxCode/releases/latest"},{"type":2,"style":5,"label":"Ver Site","url":"https://edubarthy2013.github.io/OnyxCode/"},{"type":2,"style":5,"label":"GitHub","url":"https://github.com/EduBarthy2013/OnyxCode"},{"type":2,"style":5,"label":"Todas as versões","url":"https://github.com/EduBarthy2013/OnyxCode/releases"}]}]}}</script>
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
   <style>
     :root {
@@ -1525,6 +1525,199 @@
       .dc-name { font-size: 13.5px; }
       .dc-line { font-size: 11.5px; }
     }
+  
+    /* === Onyx AI Sidebar & Onyx Hub Preview === */
+    .sb-ai-panel {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      padding: 10px 10px 10px;
+      gap: 8px;
+    }
+    .sb-panel.active.sb-ai-panel { display: flex; }
+    .sb-ai-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--p-dim);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--p-border);
+    }
+    .sb-ai-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      overflow-y: auto;
+      padding: 8px 4px;
+    }
+    .sb-ai-body.has-msgs {
+      justify-content: flex-start;
+      align-items: stretch;
+      text-align: left;
+    }
+    .sb-ai-logo { width: 28px; height: 28px; opacity: 0.9; }
+    .sb-ai-greet { font-size: 12px; font-weight: 600; color: var(--p-bright); line-height: 1.3; }
+    .sb-ai-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+    .sb-ai-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--p-border);
+      background: rgba(255,255,255,0.03);
+      color: var(--p-text);
+      cursor: pointer;
+    }
+    .sb-ai-chip:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sb-ai-msg {
+      font-size: 10.5px;
+      line-height: 1.4;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--p-border);
+      color: var(--p-text);
+    }
+    .sb-ai-msg.user { background: rgba(255,255,255,0.09); color: #fff; align-self: flex-end; max-width: 92%; }
+    .sb-ai-composer {
+      border: 1px solid var(--p-border);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-ai-proj { font-size: 9.5px; color: var(--p-dim); padding: 0 4px; }
+    .sb-ai-inner {
+      border: 1px solid var(--p-border);
+      border-radius: 7px;
+      background: rgba(0,0,0,0.28);
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sb-ai-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--p-bright);
+      font-size: 10.5px;
+      font-family: var(--font);
+      width: 100%;
+    }
+    .sb-ai-row { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; color: var(--p-text); }
+    .sb-ai-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; margin-right: 4px; }
+    .sb-ai-send {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #09090B;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .ide-hub-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      background: #0E0E10;
+      padding: 16px 18px;
+      overflow-y: auto;
+      gap: 12px;
+    }
+    .ide-hub-view.open { display: flex; }
+    .ide-hub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .ide-hub-title { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .ide-hub-segs {
+      display: inline-flex;
+      background: #17171B;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .ide-hub-seg {
+      border: none;
+      background: transparent;
+      color: #A1A1AA;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .ide-hub-seg.active { background: #F4F4F5; color: #09090B; font-weight: 600; }
+    .ide-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ide-hub-card {
+      background: #141418;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ide-hub-card-top { display: flex; align-items: center; gap: 8px; }
+    .ide-hub-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .ide-hub-cname { font-size: 11px; font-weight: 600; color: #F4F4F5; line-height: 1.2; }
+    .ide-hub-csub { font-size: 9.5px; color: #8A8A96; font-family: var(--mono); }
+    .ide-hub-cdesc { font-size: 10px; color: #B4B4BE; line-height: 1.38; flex: 1; }
+    .ide-hub-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 9.5px;
+      color: #8A8A96;
+    }
+    .ide-hub-btn {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #F4F4F5;
+      color: #09090B;
+    }
+    @media (max-width: 780px) {
+      .ide-hub-grid { grid-template-columns: 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -1654,6 +1847,12 @@
                 <button class="act-item" type="button" data-sb="ext" title="Extensions">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 </button>
+                <button class="act-item" type="button" data-sb="ai" title="Onyx AI">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="7"/><circle cx="12" cy="2.5" r="1"/><rect x="5" y="7" width="14" height="12" rx="3"/><circle cx="9.5" cy="12.5" r="1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1" fill="currentColor"/><line x1="9" y1="16" x2="15" y2="16"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                </button>
+                <button class="act-item" type="button" data-sb="hub" title="Onyx Hub">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
+                </button>
               </div>
 
               <div class="ide-sidebar">
@@ -1690,13 +1889,46 @@
                   <div class="sb-ext-card"><strong>Kilo Code</strong><span>v7.11.3 • win32-x64 • WebView2</span></div>
                   <div class="sb-ext-card"><strong>Live Server</strong><span>v5.7.10 • Enabled</span></div>
                 </div>
+                <div class="sb-panel sb-ai-panel" data-sb-panel="ai">
+                  <div class="sb-ai-top"><span>Onyx AI • Rust</span><span>+  ⋮</span></div>
+                  <div class="sb-ai-body" id="sbAiBody">
+                    <img class="sb-ai-logo" src="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" alt="" />
+                    <div class="sb-ai-greet">Bom te ver.<br/>O que vem agora?</div>
+                    <div class="sb-ai-chips">
+                      <button type="button" class="sb-ai-chip" data-ai-q="/plan">/plan</button>
+                      <button type="button" class="sb-ai-chip" data-ai-q="/test">/test</button>
+                      <button type="button" class="sb-ai-chip" data-ai-q="@main.rs">@main.rs</button>
+                    </div>
+                  </div>
+                  <div class="sb-ai-composer">
+                    <div class="sb-ai-proj">OnyxCode ⌄</div>
+                    <div class="sb-ai-inner">
+                      <input class="sb-ai-input" id="sbAiInput" type="text" placeholder="Ask anything, @, /..." />
+                      <div class="sb-ai-row">
+                        <span><span class="sb-ai-dot"></span>DeepSeek V3</span>
+                        <button type="button" class="sb-ai-send" id="sbAiSend" title="Enviar">→</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div class="ide-main">
                 <div class="ide-tabs" id="ideTabs"></div>
                 <div class="ide-breadcrumb" id="ideBreadcrumb">OnyxCode › src › main.rs</div>
                 <div class="ide-code" id="ideCode" contenteditable="true" spellcheck="false" title="Clique para editar (preview interativo)"></div>
-                <div class="ide-term" id="ideTerm">
+                <div class="ide-hub-view" id="ideHubView">
+                  <div class="ide-hub-head">
+                    <div class="ide-hub-title">🛒 Onyx Hub</div>
+                    <div class="ide-hub-segs" id="ideHubSegs">
+                      <button type="button" class="ide-hub-seg active" data-hub-tab="models">Models</button>
+                      <button type="button" class="ide-hub-seg" data-hub-tab="store">Store</button>
+                      <button type="button" class="ide-hub-seg" data-hub-tab="projects">Projects</button>
+                    </div>
+                  </div>
+                  <div class="ide-hub-grid" id="ideHubGrid"></div>
+                </div>
+                                <div class="ide-term" id="ideTerm">
                   <div class="ide-term-head">
                     <span>Terminal — PowerShell (ConPTY)</span>
                     <button type="button" id="ideTermClose" title="Fechar terminal">×</button>
@@ -1718,13 +1950,13 @@
               <div class="ide-status-group">
                 <span>⎇ main</span>
                 <span>⊗ 0  △ 0</span>
-                <button class="ide-status-btn" id="ideTermToggle" type="button">ExtHost: 1 JS  •  Terminal</button>
+                <button class="ide-status-btn" id="ideTermToggle" type="button">ExtHost: idle  •  Terminal</button>
               </div>
               <div class="ide-status-group">
                 <span id="ideCursor">Ln 6, Col 38</span>
                 <span>UTF-8</span>
                 <span id="ideLangLabel">Rust</span>
-                <span id="ideStatusVer">v0.1.11</span>
+                <span id="ideStatusVer">v0.1.12</span>
               </div>
             </div>
           </div>
@@ -1735,7 +1967,7 @@
         <!-- Stats strip -->
         <div class="stats-bar">
           <div class="stat-cell">
-            <div class="stat-val">~80 MB</div>
+            <div class="stat-val">~84 MB</div>
             <div class="stat-lbl" data-i18n="stat_ram">RAM no boot</div>
           </div>
           <div class="stat-cell">
@@ -1747,12 +1979,12 @@
             <div class="stat-lbl" data-i18n="stat_icons">Ícones no Discord</div>
           </div>
           <div class="stat-cell">
-            <div class="stat-val">34+</div>
-            <div class="stat-lbl" data-i18n="stat_vars">Variáveis vscord</div>
+            <div class="stat-val">0.13%</div>
+            <div class="stat-lbl" data-i18n="stat_cpu">CPU ociosa</div>
           </div>
           <div class="stat-cell">
-            <div class="stat-val">6</div>
-            <div class="stat-lbl" data-i18n="stat_langs">Idiomas</div>
+            <div class="stat-val">~5 MB</div>
+            <div class="stat-lbl" data-i18n="stat_ai">Onyx AI nativo</div>
           </div>
         </div>
       </div>
@@ -2286,14 +2518,14 @@
         hero_sub: "Editor de código desktop construído 100% em Rust com o tema Onyx Black, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido.",
         cta_download: "Baixar para Windows", cta_github: "Ver no GitHub", cta_all_releases: "Todas as versões",
         trust_1: "100% Rust nativo", trust_2: "Zero Electron / Chromium", trust_3: "Executável portátil", trust_4: "Auto-updater integrado",
-        stat_ram: "RAM no boot", stat_themes: "Temas integrados", stat_icons: "Ícones no Discord", stat_vars: "Variáveis vscord", stat_langs: "Idiomas",
+        stat_ram: "RAM no boot", stat_themes: "Temas integrados", stat_icons: "Ícones no Discord", stat_cpu: "CPU ociosa", stat_ai: "Onyx AI nativo",
         feat_kicker: "Arquitetura & Recursos", feat_title: "Feito para velocidade e clareza.", feat_sub: "Tudo o que você usa todos os dias em um único executável nativo para Windows.",
-        f1_title: "Arquitetura 100% Rust Nativa", f1_desc: "Baseado em eframe/egui, ropey, syntect, tokio e portable-pty. Inicialização instantânea, renderização HiDPI nítida, pré-visualização de fontes sob demanda e ~80 MB de RAM parado — sem Chromium embutido.",
-        f2_title: "Editor Multi-Cursor & Rope", f2_desc: "Alt+Click, Ctrl+D, seleção em coluna (Alt+Shift+Click), snippets nativos com tabstops, code folding, minimapa, overview ruler e highlight TextMate.",
-        f3_title: "Extensões VS Code (win32-x64)", f3_desc: "Busca no VS Marketplace e OpenVSX priorizando binários win32-x64, Extension Host Node.js isolado com saída limpa e WebView2 que respeita os menus do app.",
+        f1_title: "Arquitetura 100% Rust Nativa", f1_desc: "Baseado em eframe/egui, ropey, syntect, tokio e portable-pty. Sobe em 1 único processo (~84 MB RAM, 0,13% CPU ociosa) — PowerShell e Node.js iniciam 100% sob demanda com hibernação automática.",
+        f2_title: "Onyx AI Nativo (~5 MB RAM)", f2_desc: "Chat estilo Antigravity com comandos / e @, conversas por projeto, autonomia prolongada com auto-avaliação (0–10), OpenRouter OAuth, GitHub Models, Ollama e consulta /models.",
+        f3_title: "Onyx Hub & Extensões Sob Demanda", f3_desc: "Marketplace de Modelos, Loja de Skills/Plugins/MCP/Repos GitHub e Projetos da Comunidade no visual Raycast/Vercel — além de extensões VS Code (win32-x64) com hibernação automática.",
         f5_title: "Terminal ConPTY 2D Integrado", f5_desc: "Grade 2D com suporte a sequências de cursor ConPTY do Windows (CUP/CUU/CUD/ECH/DCH), split horizontal, múltiplas abas e Remote-SSH.",
         f6_title: "Git, GitHub & Diff Lado a Lado", f6_desc: "Stage/unstage, commit, timeline por arquivo, detecção de conflitos, login GitHub por Device Code e logout automático ao expirar o token (HTTP 401).",
-        f7_title: "6 Idiomas & Onboarding", f7_desc: "Assistente inicial guiado para tema, fonte, atalhos e conta em Português (BR/PT), Inglês, Espanhol, Francês e Alemão.",
+        f7_title: "Settings Linear/Raycast & 6 Idiomas", f7_desc: "Configurações redesenhadas em cartões limpos, detecção automática do idioma do Windows (PT-BR, PT-PT, EN, ES, FR, DE) e Rich Presence traduzido em tempo real.",
         f8_title: "LSP, DAP & Tasks Runner", f8_desc: "Cliente LSP JSON-RPC/stdio (completion, hover, definition, formatting, rename, diagnostics e semantic tokens), depurador DAP e Tasks Runner automático para cargo/npm.",
         dc_kicker: "Discord Rich Presence", dc_title: "Completo, traduzido e sem precisar de bot.",
         dc_sub: "Conecta automaticamente via Discord IPC local. Acompanha o idioma ativo do app, exibe 218 ícones do vscord com o badge do OnyxCode no canto e envia botões localizados para o site e download.",
@@ -2341,14 +2573,14 @@
         hero_sub: "A desktop code editor built 100% in Rust featuring the Onyx Black theme, 15 palettes, VS Code extensions (win32-x64), a 2D ConPTY terminal, and localized Discord Rich Presence.",
         cta_download: "Download for Windows", cta_github: "View on GitHub", cta_all_releases: "All releases",
         trust_1: "100% native Rust", trust_2: "Zero Electron / Chromium", trust_3: "Portable executable", trust_4: "Built-in auto-updater",
-        stat_ram: "Boot RAM", stat_themes: "Built-in themes", stat_icons: "Discord icons", stat_vars: "vscord variables", stat_langs: "Languages",
+        stat_ram: "Boot RAM", stat_themes: "Built-in themes", stat_icons: "Discord icons", stat_cpu: "Idle CPU", stat_ai: "Native Onyx AI",
         feat_kicker: "Architecture & Features", feat_title: "Built for speed and clarity.", feat_sub: "Everything you use daily in a single native Windows executable.",
-        f1_title: "100% Native Rust Architecture", f1_desc: "Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Instant startup, crisp HiDPI rendering, lazy-loaded font previews, and ~80 MB idle RAM — zero bundled Chromium.",
-        f2_title: "Multi-Cursor & Rope Editor", f2_desc: "Alt+Click, Ctrl+D, column selection (Alt+Shift+Click), native tabstop snippets, code folding, minimap, overview ruler, and TextMate highlighting.",
-        f3_title: "VS Code Extensions (win32-x64)", f3_desc: "Searches VS Marketplace and OpenVSX prioritizing win32-x64 builds, isolated Node.js extension host with clean exit, and WebView2 panels that respect menus.",
+        f1_title: "100% Native Rust Architecture", f1_desc: "Powered by eframe/egui, ropey, syntect, tokio, and portable-pty. Boots as a single process (~84 MB RAM, 0.13% idle CPU) — PowerShell and Node.js run 100% on-demand with auto-hibernation.",
+        f2_title: "Native Onyx AI (~5 MB RAM)", f2_desc: "Antigravity-style chat with / and @ commands, project conversations, prolonged autonomy with 0–10 self-critique, OpenRouter OAuth, GitHub Models, Ollama, and /models lookup.",
+        f3_title: "Onyx Hub & On-Demand Extensions", f3_desc: "Model Marketplace, Skills/Plugins/MCP/GitHub Repo Store, and Community Projects in a Raycast/Vercel-style hub — plus VS Code (win32-x64) extensions with auto-hibernation.",
         f5_title: "Integrated 2D ConPTY Terminal", f5_desc: "True 2D grid with Windows ConPTY cursor sequences (CUP/CUU/CUD/ECH/DCH), horizontal split, multiple tabs, and Remote-SSH.",
         f6_title: "Git, GitHub & Side-by-Side Diff", f6_desc: "Stage/unstage, commit, per-file timeline, merge conflict detection, GitHub Device Code sign-in, and automatic logout on expired tokens (HTTP 401).",
-        f7_title: "6 Languages & Onboarding", f7_desc: "Guided first-run wizard for theme, font, keybindings, and account setup across Portuguese (BR/PT), English, Spanish, French, and German.",
+        f7_title: "Linear/Raycast Settings & 6 Languages", f7_desc: "Redesigned card-based settings, automatic Windows locale detection (PT-BR, PT-PT, EN, ES, FR, DE), and live localized Discord Rich Presence.",
         f8_title: "LSP, DAP & Tasks Runner", f8_desc: "JSON-RPC/stdio LSP client (completion, hover, definition, formatting, rename, diagnostics, semantic tokens), DAP debugger, and automatic cargo/npm Tasks Runner.",
         dc_kicker: "Discord Rich Presence", dc_title: "Rich, localized, and zero bot needed.",
         dc_sub: "Connects directly via local Discord IPC. Follows your active app language, shows 218 vscord file icons with the OnyxCode corner badge, and sends localized website & download buttons.",
@@ -2633,13 +2865,98 @@
     renderFile("main.rs");
     applyLang(currentLang);
 
+    // ===== Onyx Hub Data & Renderer =====
+    const HUB_ITEMS = {
+      models: [
+        { mono: "DV", bg: "#3B82F6", name: "DeepSeek V3 (Free)", sub: "OpenRouter • 64k ctx", desc: "Strong reasoning and code generation with a free tier.", btn: "Use model" },
+        { mono: "Q3", bg: "#10B981", name: "Qwen3 Coder (Free)", sub: "OpenRouter • 128k ctx", desc: "Fast coding assistant tuned for multi-file refactors.", btn: "Use model" },
+        { mono: "OL", bg: "#F59E0B", name: "Ollama Local", sub: "localhost:11434", desc: "Run open-weight models completely offline and private.", btn: "Use model" }
+      ],
+      store: [
+        { mono: "RS", bg: "#E06C50", name: "Rust Architect Skill", sub: "Official Skill", desc: "Idiomatic Rust patterns, borrow-checker fixes and tests.", btn: "Install" },
+        { mono: "GH", bg: "#6366F1", name: "GitHub MCP Connector", sub: "Official MCP", desc: "Read PRs, issues and repository metadata inside chat.", btn: "Connect" },
+        { mono: "RB", bg: "#06B6D4", name: "Share GitHub Repo", sub: "Community", desc: "Publish your Skill, Plugin or MCP repo in one click.", btn: "Share" }
+      ],
+      projects: [
+        { mono: "OX", bg: "#27272A", name: "OnyxCode IDE", sub: "Rust • eframe/egui", desc: "Native desktop code editor with ~84 MB RAM and Onyx AI.", btn: "Open" },
+        { mono: "TP", bg: "#8B5CF6", name: "TurboPTY 2D", sub: "Rust • ConPTY", desc: "Zero-lag adaptive terminal grid built for Windows.", btn: "Open" },
+        { mono: "VR", bg: "#14B8A6", name: "vscord Icons Pack", sub: "218 assets", desc: "Crisp language icons synced with OnyxCode Rich Presence.", btn: "Support" }
+      ]
+    };
+    const ideHubView = document.getElementById("ideHubView");
+    const ideHubGrid = document.getElementById("ideHubGrid");
+    function renderHub(tab) {
+      if (!ideHubGrid) return;
+      const items = HUB_ITEMS[tab] || HUB_ITEMS.models;
+      ideHubGrid.innerHTML = items.map((it) => `
+        <div class="ide-hub-card">
+          <div class="ide-hub-card-top">
+            <div class="ide-hub-tile" style="background:${it.bg}">${it.mono}</div>
+            <div><div class="ide-hub-cname">${it.name}</div><div class="ide-hub-csub">${it.sub}</div></div>
+          </div>
+          <div class="ide-hub-cdesc">${it.desc}</div>
+          <div class="ide-hub-foot"><span>Verified</span><span class="ide-hub-btn">${it.btn}</span></div>
+        </div>`).join("");
+      document.querySelectorAll("#ideHubSegs [data-hub-tab]").forEach((b) => b.classList.toggle("active", b.dataset.hubTab === tab));
+    }
+    renderHub("models");
+    document.querySelectorAll("#ideHubSegs [data-hub-tab]").forEach((b) => {
+      b.addEventListener("click", () => renderHub(b.dataset.hubTab));
+    });
+
     // ===== Interactive Activity Bar =====
     document.querySelectorAll("#ideActivity [data-sb]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.sb;
         document.querySelectorAll("#ideActivity [data-sb]").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll("[data-sb-panel]").forEach((p) => p.classList.toggle("active", p.dataset.sbPanel === target));
+        if (target === "hub") {
+          if (ideHubView) ideHubView.classList.add("open");
+          document.getElementById("ideCode").style.display = "none";
+          document.getElementById("ideMinimap").style.display = "none";
+        } else {
+          if (ideHubView) ideHubView.classList.remove("open");
+          document.getElementById("ideCode").style.display = "";
+          document.getElementById("ideMinimap").style.display = "";
+          document.querySelectorAll("[data-sb-panel]").forEach((p) => p.classList.toggle("active", p.dataset.sbPanel === target));
+        }
       });
+    });
+    document.querySelectorAll("[data-file], #ideTabs").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (ideHubView) ideHubView.classList.remove("open");
+        document.getElementById("ideCode").style.display = "";
+        document.getElementById("ideMinimap").style.display = "";
+      });
+    });
+
+    // ===== Onyx AI Mini Chat Preview =====
+    const sbAiBody = document.getElementById("sbAiBody");
+    const sbAiInput = document.getElementById("sbAiInput");
+    const sbAiSend = document.getElementById("sbAiSend");
+    function sendAiPreview(txt) {
+      const q = (txt || "").trim();
+      if (!q || !sbAiBody) return;
+      if (!sbAiBody.classList.contains("has-msgs")) {
+        sbAiBody.innerHTML = "";
+        sbAiBody.classList.add("has-msgs");
+      }
+      const u = document.createElement("div");
+      u.className = "sb-ai-msg user";
+      u.textContent = q;
+      sbAiBody.appendChild(u);
+      const a = document.createElement("div");
+      a.className = "sb-ai-msg";
+      a.textContent = q.startsWith("/")
+        ? `Onyx AI: executando ${q} com contexto do workspace (~5 MB RAM).`
+        : "Onyx AI: pronto! No app real tenho acesso seguro a arquivos, Git e terminal.";
+      sbAiBody.appendChild(a);
+      sbAiBody.scrollTop = sbAiBody.scrollHeight;
+      if (sbAiInput) sbAiInput.value = "";
+    }
+    if (sbAiSend) sbAiSend.addEventListener("click", () => sendAiPreview(sbAiInput.value));
+    if (sbAiInput) sbAiInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendAiPreview(sbAiInput.value); });
+    document.querySelectorAll("[data-ai-q]").forEach((c) => {
+      c.addEventListener("click", () => sendAiPreview(c.dataset.aiQ));
     });
 
     // ===== Search Panel live filter =====
