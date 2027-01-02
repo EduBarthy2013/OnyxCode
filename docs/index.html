@@ -22,8 +22,7 @@
   <meta name="twitter:description" content="Editor de código 100% Rust nativo (~80 MB RAM), 15 temas, extensões VS Code, ConPTY 2D e Discord Rich Presence traduzido." />
   <meta name="twitter:image" content="https://edubarthy2013.github.io/OnyxCode/og-banner.png" />
   <link rel="discord:component-embed" type="application/json" href="https://edubarthy2013.github.io/OnyxCode/discord-embed.json" />
-  <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":15000807,"components":[{"type":9,"components":[{"type":10,"content":"# [OnyxCode](https://edubarthy2013.github.io/OnyxCode/)
-Editor de código desktop **100% Rust nativo** (~80 MB RAM), tema **Onyx Black**, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido."}],"accessory":{"type":11,"media":{"url":"https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"}}},{"type":12,"items":[{"media":{"url":"https://edubarthy2013.github.io/OnyxCode/og-banner.png"}}]},{"type":14},{"type":1,"components":[{"type":2,"style":5,"label":"Baixar v0.1.12","url":"https://github.com/EduBarthy2013/OnyxCode/releases/latest"},{"type":2,"style":5,"label":"Ver Site","url":"https://edubarthy2013.github.io/OnyxCode/"},{"type":2,"style":5,"label":"GitHub","url":"https://github.com/EduBarthy2013/OnyxCode"},{"type":2,"style":5,"label":"Todas as versões","url":"https://github.com/EduBarthy2013/OnyxCode/releases"}]}]}}</script>
+  <script id="discord:component-embed" type="application/json">{"component":{"type":17,"accent_color":15000807,"components":[{"type":9,"components":[{"type":10,"content":"# [OnyxCode](https://edubarthy2013.github.io/OnyxCode/)\nEditor de código desktop **100% Rust nativo** (~80 MB RAM), tema **Onyx Black**, 15 paletas, extensões do VS Code (win32-x64), terminal ConPTY 2D e Discord Rich Presence traduzido."}],"accessory":{"type":11,"media":{"url":"https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png"}}},{"type":12,"items":[{"media":{"url":"https://edubarthy2013.github.io/OnyxCode/og-banner.png"}}]},{"type":14},{"type":1,"components":[{"type":2,"style":5,"label":"Baixar v0.1.12","url":"https://github.com/EduBarthy2013/OnyxCode/releases/latest"},{"type":2,"style":5,"label":"Ver Site","url":"https://edubarthy2013.github.io/OnyxCode/"},{"type":2,"style":5,"label":"GitHub","url":"https://github.com/EduBarthy2013/OnyxCode"},{"type":2,"style":5,"label":"Todas as versões","url":"https://github.com/EduBarthy2013/OnyxCode/releases"}]}]}}</script>
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/onyx_logo.png" />
   <style>
     :root {
@@ -1477,6 +1476,54 @@ Editor de código desktop **100% Rust nativo** (~80 MB RAM), tema **Onyx Black**
       .cl-item { grid-template-columns: 1fr; gap: 10px; }
       .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .theme-gallery { grid-template-columns: 1fr; }
+    }
+
+    /* === Mobile & Touch Polish === */
+    @media (hover: none) {
+      #cursorGlow, #gridLit { display: none !important; }
+      .ide-wrap { transform: none !important; }
+    }
+
+    @media (max-width: 780px) {
+      html, body { overflow-x: hidden; }
+      .nav { padding: 0 14px; height: 58px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .btn-secondary { padding: 7px 10px; font-size: 12px; }
+      .nav-actions .btn-primary { padding: 7px 12px; font-size: 12px; }
+      .hero { padding: 48px 16px 36px; }
+      .hero-logo { width: 64px; height: 64px; border-radius: 14px; margin-bottom: 16px; }
+      .hero h1 { font-size: clamp(1.95rem, 8.2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.03em; }
+      .hero-sub { font-size: 14.5px; line-height: 1.55; max-width: 96%; }
+      .release-pill { font-size: 11.5px; padding: 5px 12px; }
+      .hero-cta { width: 100%; max-width: 360px; flex-direction: column; gap: 10px; }
+      .hero-cta .btn-primary, .hero-cta .btn-secondary { width: 100%; justify-content: center; min-height: 44px; }
+      .theme-strip { gap: 6px; justify-content: center; flex-wrap: wrap; max-width: 100%; }
+      .theme-chip { padding: 5px 10px; font-size: 11.5px; }
+      .ide-wrap { margin: 18px auto 0; border-radius: 10px; }
+      .ide-editor { font-size: 11.5px; }
+      .ide-term { font-size: 11px; }
+      .table-wrap, .cmp-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 560px; }
+      section { padding-left: 16px; padding-right: 16px; }
+      .dc-card { padding: 14px; }
+      .dc-art { width: 58px; height: 58px; }
+      .dc-btns { grid-template-columns: 1fr; gap: 7px; }
+      .dc-btn { min-height: 38px; }
+      .cta-box { padding: 28px 18px; }
+      .cta-box .hero-cta { margin: 0 auto; }
+      .footer-inner { flex-direction: column; text-align: center; gap: 12px; }
+      .footer-links { justify-content: center; gap: 14px; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .stats-bar .stat-cell { padding: 14px 10px; }
+      .nav-brand span { font-size: 14px; }
+      .nav-actions .btn-secondary.hide-xs { display: none; }
+      .theme-gallery { grid-template-columns: 1fr; }
+      .dc-body { gap: 10px; }
+      .dc-name { font-size: 13.5px; }
+      .dc-line { font-size: 11.5px; }
     }
   </style>
 </head>
