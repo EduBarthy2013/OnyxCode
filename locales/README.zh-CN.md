@@ -6,10 +6,10 @@
 
 **100% 原生 Rust 代码编辑器 — 内置 Onyx AI 智能体、Onyx Hub 与零 Electron**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0)
 [![RAM](https://img.shields.io/badge/空闲内存-60.8%20MB-4ade80?style=flat-square)](#性能测试)
 [![Binary](https://img.shields.io/badge/体积-20.6%20MB-c586c0?style=flat-square)](#性能测试)
-[![Website](https://img.shields.io/badge/在线预览-edubarthy2013.github.io-fbbf24?style=flat-square)](https://edubarthy2013.github.io/OnyxCode/#preview)
+[![Website](https://img.shields.io/badge/在线预览-edubarthy.github.io-fbbf24?style=flat-square)](https://edubarthy.github.io/OnyxCode/#preview)
 
 </div>
 
@@ -41,4 +41,4 @@
 | 自动化测试 | **62 / 62 通过** | — |
 
 ## 安装
-从 [GitHub Releases v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0) 下载 `OnyxCode-v1.0.0-windows-x64.exe`（或便携 `.zip`），直接运行即可，无需安装器。
+从 [GitHub Releases v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0) 下载 `OnyxCode-v1.0.0-windows-x64.exe`（或便携 `.zip`），直接运行即可，无需安装器。

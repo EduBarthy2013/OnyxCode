@@ -6,10 +6,10 @@
 
 **100% ネイティブ Rust 製コードエディタ — Onyx AI エージェント・Onyx Hub 内蔵・Electron 不使用**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0)
 [![RAM](https://img.shields.io/badge/idle%20RAM-60.8%20MB-4ade80?style=flat-square)](#ベンチマーク)
 [![Binary](https://img.shields.io/badge/binary-20.6%20MB-c586c0?style=flat-square)](#ベンチマーク)
-[![Website](https://img.shields.io/badge/ライブプレビュー-edubarthy2013.github.io-fbbf24?style=flat-square)](https://edubarthy2013.github.io/OnyxCode/#preview)
+[![Website](https://img.shields.io/badge/ライブプレビュー-edubarthy.github.io-fbbf24?style=flat-square)](https://edubarthy.github.io/OnyxCode/#preview)
 
 </div>
 
@@ -41,4 +41,4 @@
 | 自動テスト | **62 / 62 合格** | — |
 
 ## インストール
-[GitHub Releases v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0) から `OnyxCode-v1.0.0-windows-x64.exe`（または `.zip`）をダウンロードしてそのまま起動できます。
+[GitHub Releases v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0) から `OnyxCode-v1.0.0-windows-x64.exe`（または `.zip`）をダウンロードしてそのまま起動できます。

@@ -6,10 +6,10 @@
 
 **100% Nativer Rust Code-Editor — Integrierter Onyx AI Agent, Onyx Hub & Zero Electron**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0)
 [![RAM](https://img.shields.io/badge/RAM%20im%20Leerlauf-60.8%20MB-4ade80?style=flat-square)](#benchmarks)
 [![Binary](https://img.shields.io/badge/Bin%C3%A4rdatei-20.6%20MB-c586c0?style=flat-square)](#benchmarks)
-[![Website](https://img.shields.io/badge/Live%20Vorschau-edubarthy2013.github.io-fbbf24?style=flat-square)](https://edubarthy2013.github.io/OnyxCode/#preview)
+[![Website](https://img.shields.io/badge/Live%20Vorschau-edubarthy.github.io-fbbf24?style=flat-square)](https://edubarthy.github.io/OnyxCode/#preview)
 
 </div>
 
@@ -41,4 +41,4 @@
 | Automatisierte Tests | **62 / 62 bestanden** | — |
 
 ## Installation
-Laden Sie `OnyxCode-v1.0.0-windows-x64.exe` (oder `.zip`) von [GitHub Releases v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0) herunter und starten Sie es direkt ohne Installer.
+Laden Sie `OnyxCode-v1.0.0-windows-x64.exe` (oder `.zip`) von [GitHub Releases v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0) herunter und starten Sie es direkt ohne Installer.

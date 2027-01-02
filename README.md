@@ -6,13 +6,13 @@
 
 **100% Native Rust Desktop Code Editor — Built-in Onyx AI Agent, Onyx Hub & Zero Electron**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0)
-[![Platform](https://img.shields.io/badge/platform-Windows%20x64-7ca6f7?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-7ca6f7?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/latest)
 [![RAM](https://img.shields.io/badge/idle%20RAM-60.8%20MB-4ade80?style=flat-square)](#benchmarks)
 [![Binary](https://img.shields.io/badge/binary-20.6%20MB-c586c0?style=flat-square)](#benchmarks)
-[![Website](https://img.shields.io/badge/Live%20Preview-edubarthy2013.github.io-fbbf24?style=flat-square)](https://edubarthy2013.github.io/OnyxCode/#preview)
+[![Website](https://img.shields.io/badge/Live%20Preview-edubarthy.github.io-fbbf24?style=flat-square)](https://edubarthy.github.io/OnyxCode/#preview)
 
-[Download v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0) · [Live Interactive Preview](https://edubarthy2013.github.io/OnyxCode/#preview) · [Report Issue](https://github.com/EduBarthy2013/OnyxCode/issues) · [Privacy Policy](https://edubarthy2013.github.io/OnyxCode/privacy.html)
+[Download v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0) · [Live Interactive Preview](https://edubarthy.github.io/OnyxCode/#preview) · [Report Issue](https://github.com/edubarthy/OnyxCode/issues) · [Privacy Policy](https://edubarthy.github.io/OnyxCode/privacy.html)
 
 </div>
 
@@ -26,7 +26,7 @@
 
 <p align="center">
   <img src="assets/preview-hub.png" alt="Onyx Hub — Model Marketplace & 1,454+ Store" width="49%" />
-  <img src="assets/preview-themes.png" alt="15 Full Built-In Dark & Light Themes" width="49%" />
+  <img src="assets/preview-themes.png" alt="OnyxCode v1.0.0 Settings UI" width="49%" />
 </p>
 
 ---
@@ -91,7 +91,7 @@ Directly measured on **Windows x64** with the compiled `v1.0.0` release binary:
 
 ## Installation
 
-1. Go to the [v1.0.0 Release page](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0).
+1. Go to the [v1.0.0 Release page](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0).
 2. Download `OnyxCode-v1.0.0-windows-x64.exe` (or the portable `.zip`).
 3. Run it directly — **no installer required**.
 4. Optionally verify integrity using `SHA256SUMS.txt`.
@@ -118,11 +118,11 @@ Directly measured on **Windows x64** with the compiled `v1.0.0` release binary:
 
 OnyxCode is **local-first**: your code, chat history, settings, and API keys remain on your machine. Optional GitHub Sign-In is stored locally only. Web fetch tools include an SSRF guard blocking private/loopback addresses. Note: Google Sign-In remains disabled in `v1.0.0` while Google Cloud OAuth Branding & verification are being finalized.
 
-- [Privacy Policy](https://edubarthy2013.github.io/OnyxCode/privacy.html)
-- [Terms of Service](https://edubarthy2013.github.io/OnyxCode/terms.html)
+- [Privacy Policy](https://edubarthy.github.io/OnyxCode/privacy.html)
+- [Terms of Service](https://edubarthy.github.io/OnyxCode/terms.html)
 
 ---
 
 <div align="center">
-  Made with Rust · <a href="https://edubarthy2013.github.io/OnyxCode/">Official Website</a> · <a href="https://github.com/EduBarthy2013/OnyxCode/releases">Releases</a>
+  Made with Rust · <a href="https://edubarthy.github.io/OnyxCode/">Official Website</a> · <a href="https://github.com/edubarthy/OnyxCode/releases">Releases</a>
 </div>

@@ -6,13 +6,13 @@
 
 **Editor de Código 100% Rust Nativo — Agente Onyx AI Integrado, Onyx Hub & Zero Electron**
 
-[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0)
-[![Platform](https://img.shields.io/badge/plataforma-Windows%20x64-7ca6f7?style=flat-square)](https://github.com/EduBarthy2013/OnyxCode/releases/latest)
+[![Release](https://img.shields.io/badge/release-v1.0.0-4ade80?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/plataforma-Windows%20x64-7ca6f7?style=flat-square)](https://github.com/edubarthy/OnyxCode/releases/latest)
 [![RAM](https://img.shields.io/badge/RAM%20ociosa-60.8%20MB-4ade80?style=flat-square)](#benchmarks)
 [![Binary](https://img.shields.io/badge/bin%C3%A1rio-20.6%20MB-c586c0?style=flat-square)](#benchmarks)
-[![Website](https://img.shields.io/badge/Pr%C3%A9via%20ao%20Vivo-edubarthy2013.github.io-fbbf24?style=flat-square)](https://edubarthy2013.github.io/OnyxCode/#preview)
+[![Website](https://img.shields.io/badge/Pr%C3%A9via%20ao%20Vivo-edubarthy.github.io-fbbf24?style=flat-square)](https://edubarthy.github.io/OnyxCode/#preview)
 
-[Baixar v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0) · [Testar Prévia ao Vivo](https://edubarthy2013.github.io/OnyxCode/#preview) · [Reportar Bug](https://github.com/EduBarthy2013/OnyxCode/issues) · [Política de Privacidade](https://edubarthy2013.github.io/OnyxCode/privacy.html)
+[Baixar v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0) · [Testar Prévia ao Vivo](https://edubarthy.github.io/OnyxCode/#preview) · [Reportar Bug](https://github.com/edubarthy/OnyxCode/issues) · [Política de Privacidade](https://edubarthy.github.io/OnyxCode/privacy.html)
 
 </div>
 
@@ -68,7 +68,7 @@ O **OnyxCode** é um editor de código desktop rápido, leve e feito **100% em R
 
 ## Instalação
 
-1. Acesse a [página da release v1.0.0](https://github.com/EduBarthy2013/OnyxCode/releases/tag/v1.0.0).
+1. Acesse a [página da release v1.0.0](https://github.com/edubarthy/OnyxCode/releases/tag/v1.0.0).
 2. Baixe `OnyxCode-v1.0.0-windows-x64.exe` (ou o `.zip` portátil).
 3. Execute diretamente — **não precisa de instalador**.
 4. Opcionalmente valide a integridade usando `SHA256SUMS.txt`.
