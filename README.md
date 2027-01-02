@@ -1,6 +1,8 @@
 # OnyxCode
 
-Editor de código desktop **100% Rust nativo** (`eframe/egui` + `syntect` + `ropey` + `portable-pty` + `tokio`), construído para velocidade real, baixo consumo de memória e zero Electron.
+![OnyxCode](https://edubarthy2013.github.io/OnyxCode/og-banner.png)
+
+Editor de código desktop **100% Rust nativo** (`eframe/egui` + `syntect` + `ropey` + `portable-pty` + `tokio`), construído para velocidade real, consumo mínimo de memória e zero Electron.
 
 - **Site oficial:** https://edubarthy2013.github.io/OnyxCode/
 - **Download (Windows x64):** https://github.com/EduBarthy2013/OnyxCode/releases/latest
@@ -8,22 +10,35 @@ Editor de código desktop **100% Rust nativo** (`eframe/egui` + `syntect` + `rop
 
 > Repositório de distribuição oficial: hospeda releases compiladas para Windows, documentação, assets públicos e a página do GitHub Pages.
 
+## Interface
+
+### Workbench & Onyx AI (estilo Antigravity)
+![OnyxCode Workbench & Onyx AI](https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/preview-workbench.png)
+
+### Onyx Hub (Modelos, Loja Skills/MCP & Projetos)
+![Onyx Hub Marketplace](https://raw.githubusercontent.com/EduBarthy2013/OnyxCode/main/assets/preview-hub.png)
+
 ## Por que OnyxCode?
-- **Leve de verdade:** sem Chromium embutido. O editor inicia enxuto e só sobe o Extension Host (`node.exe`) sob demanda quando você abre uma extensão JavaScript.
-- **Interface familiar e limpa:** inspirado no ergonomia do VS Code com tema padrão **Onyx Black**, 15 paletas integradas, contornos nítidos, logo HiDPI e suporte a 6 idiomas (PT-BR, PT-PT, EN, ES, FR, DE).
-- **Extensões do VS Code:** busca no VS Marketplace e OpenVSX priorizando pacotes `win32-x64`, suporte a WebView2 na barra lateral e gerenciamento manual/sob demanda pelo indicador `ExtHost` na barra inferior.
+- **Leve de verdade:** inicia em **1 único processo (`~84 MB RAM`, `0,13% CPU` ociosa)** — sem Chromium embutido. Tanto o PowerShell quanto o Extension Host (`node.exe`) rodam **100% sob demanda** e hibernam automaticamente quando ociosos.
+- **Onyx AI nativo em Rust (`~5 MB RAM`):** chat minimalista estilo Antigravity com comandos `/` e `@`, múltiplas conversas por projeto, autonomia prolongada com auto-avaliação (`0–10`), login OAuth (OpenRouter), GitHub Models, Ollama local e consulta automática de `/models`.
+- **Onyx Hub integrado:** Marketplace de Modelos, Loja de Skills/Plugins/Conectores MCP, compartilhamento de repositórios do GitHub e vitrine de Projetos da Comunidade.
+- **Configurações estilo Linear/Raycast:** painel limpo em cartões com `720px` de largura centralizada, detecção automática do idioma do Windows e suporte a 6 idiomas (PT-BR, PT-PT, EN, ES, FR, DE).
+- **Extensões do VS Code:** busca no VS Marketplace e OpenVSX priorizando pacotes `win32-x64`, suporte a WebView2 e gerenciamento manual/sob demanda pelo indicador `ExtHost` na barra inferior.
 - **Discord Rich Presence nativo:** conecta diretamente via Discord IPC (sem precisar de bot ligado), acompanha o idioma do app, exibe 218 ícones do `vscord` com a logo do OnyxCode no canto, aceita 34+ variáveis de template e inclui botões localizados para o site e download.
 
 ## Principais Recursos
 - **Editor:** buffer `Rope`, multi-cursor (`Alt+Click`, `Ctrl+D`, `Alt+Shift+Click`), TextMate highlighting (`syntect`), minimapa, overview ruler, code folding, snippets nativos, find/replace inline e editor dividido.
-- **Terminal integrado:** grade 2D nativa com `portable-pty` e suporte a sequências ConPTY do Windows, split horizontal, múltiplas abas e Remote-SSH.
+- **Onyx AI:** leitura/edição segura no workspace, execução de comandos, `git status`/`git diff`, `web_fetch`, modo de autonomia prolongada (`grade_work` `0–10`) e modal próprio de configurações.
+- **Onyx Hub:** catálogo sincronizável (`ai-catalog.json`) com modelos gratuitos/públicos/locais/oficiais, skills/plugins/MCPs oficiais e publicação de repositórios GitHub e projetos da comunidade.
+- **Terminal integrado:** grade 2D nativa com `portable-pty` e repaint adaptativo ConPTY do Windows, split horizontal, múltiplas abas e Remote-SSH.
 - **Live Server nativo:** botão **Go Live** direto na barra inferior em Rust puro (sem depender de `node.exe`).
 - **LSP, DAP & Tasks:** cliente LSP JSON-RPC/stdio (completion, hover, definition, formatting, rename, diagnostics e semantic tokens), cliente DAP para depuração e Tasks Runner para `cargo`/`npm`.
 - **Explorer & Busca:** árvore recursiva respeitando `.gitignore`, operações de arquivo completas, busca/replace com regex e watcher em tempo real.
 - **Git & GitHub:** status, stage/unstage, discard, commit, histórico, timeline por arquivo, diff lado a lado, detecção de conflitos, login por Device Code e logout automático em token expirado (`HTTP 401`).
-- **Personalização:** assistente inicial guiado (tema, fonte, atalhos e conta), pré-visualização de fontes sob demanda, atalhos configuráveis e auto-updater direto do GitHub Releases.
+- **Personalização:** 15 temas integrados (Onyx Black padrão), assistente inicial guiado, pré-visualização de fontes sob demanda, atalhos configuráveis e auto-updater direto do GitHub Releases.
 
 ## Atalhos Principais
+
 | Ação | Atalho |
 | --- | --- |
 | Paleta de comandos | `Ctrl+Shift+P` |
