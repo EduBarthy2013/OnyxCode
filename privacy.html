@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — OnyxCode</title>
+  <meta name="theme-color" content="#09090b" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #09090b; color: #e4e4e7; line-height: 1.65;
+    }
+    main { max-width: 780px; margin: 0 auto; padding: 56px 24px 80px; }
+    a { color: #7ca6f7; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #18181b; border: 1px solid #27272a; font-size: 12px; color: #a1a1aa; margin-bottom: 16px; }
+    h1 { font-size: 32px; margin: 0 0 8px; color: #fafafa; }
+    h2 { font-size: 19px; margin: 32px 0 8px; color: #fafafa; border-bottom: 1px solid #1f1f24; padding-bottom: 6px; }
+    p, li { color: #d4d4d8; font-size: 15px; }
+    ul { padding-left: 20px; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #1f1f24; font-size: 13px; color: #71717a; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="badge">OnyxCode &bull; Last updated: January 2027</div>
+    <h1>Privacy Policy</h1>
+    <p>OnyxCode is a local-first desktop code editor built in native Rust. This policy explains what data OnyxCode processes, where it is stored, and how third-party integrations work.</p>
+
+    <h2>1. Local-First Storage</h2>
+    <p>Your source code, editor settings, themes, workspace history, chat history, API keys, and extension data are stored <strong>locally on your computer</strong>. OnyxCode does not operate a central tracking database and does not sell or collect telemetry on your code.</p>
+
+    <h2>2. Optional Account Sign-In (GitHub &amp; Google)</h2>
+    <p>Signing in with GitHub (or Google, when enabled) is strictly optional and used only to:</p>
+    <ul>
+      <li>Display your basic profile name, username/email, and avatar inside OnyxCode.</li>
+      <li>Attribute models, skills, or projects that you voluntarily choose to publish.</li>
+      <li>Access your GitHub repositories if you explicitly connect them inside Code Drives.</li>
+    </ul>
+    <p>OAuth tokens are kept locally on your device and are never shared with OnyxCode maintainers or third parties.</p>
+
+    <h2>3. AI Providers &amp; API Keys</h2>
+    <p>When you configure an AI provider (such as OpenRouter, OpenAI, Anthropic, Google Gemini, DeepSeek, Groq, Ollama, or a custom endpoint), your API key is stored locally and sent only to the provider URL you selected when executing requests or listing models. Your API key is never included in public catalog submissions.</p>
+
+    <h2>4. Network Requests</h2>
+    <p>OnyxCode only contacts external services when you trigger them or use features that require them:</p>
+    <ul>
+      <li>GitHub API / GitHub Pages for update checks and the public Onyx Hub catalog (<code>ai-catalog.json</code>).</li>
+      <li>The Open VSX Registry when browsing or installing extensions.</li>
+      <li>Local Discord IPC (if installed and enabled) for Rich Presence status.</li>
+    </ul>
+
+    <h2>5. Data Deletion</h2>
+    <p>You can disconnect any account, remove any API key, or delete all local configuration files directly from OnyxCode settings or your local user data directory at any time.</p>
+
+    <h2>6. Contact</h2>
+    <p>Questions about privacy can be submitted via GitHub Issues at <a href="https://github.com/EduBarthy2013/OnyxCode/issues">github.com/EduBarthy2013/OnyxCode/issues</a>.</p>
+
+    <footer>
+      <a href="./">&larr; Back to OnyxCode</a> &middot; <a href="./terms.html">Terms of Service</a>
+    </footer>
+  </main>
+</body>
+</html>
